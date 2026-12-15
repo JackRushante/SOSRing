@@ -1,0 +1,1 @@
+Pick from contacts no longer closes the app on phones where the system contacts screen cannot open (reported on HyperOS 4): SOS Ring now shows its own contact list with a search field.

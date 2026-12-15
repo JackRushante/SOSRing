@@ -1,0 +1,1 @@
+«Scegli dalla rubrica» non chiude più l'app sui telefoni dove la rubrica di sistema non si apre (segnalato su HyperOS 4): SOS Ring mostra un proprio elenco dei contatti con la ricerca.
