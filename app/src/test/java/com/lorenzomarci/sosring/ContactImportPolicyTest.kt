@@ -5,6 +5,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ContactImportPolicyTest {
+    @Test fun contactEntriesMergesRowsOfOneContactAndSortsByName() {
+        val result = ContactImportPolicy.contactEntries(
+            listOf(
+                ContactEntry("2", "marta"),
+                ContactEntry("1", " Anna "),
+                ContactEntry("2", "marta"),
+                ContactEntry("3", " "),
+                ContactEntry("", "No id"),
+                ContactEntry("4", "Marta")
+            )
+        )
+        assertEquals(
+            listOf(ContactEntry("1", "Anna"), ContactEntry("2", "marta"), ContactEntry("4", "Marta")),
+            result
+        )
+    }
+
+    @Test fun filterEntriesMatchesEveryWordIgnoringCaseAndOrder() {
+        val entries = listOf(ContactEntry("1", "Anna Rossi"), ContactEntry("2", "Marco Rossi"))
+        assertEquals(listOf(entries[0]), ContactImportPolicy.filterEntries(entries, "rossi  AN"))
+        assertEquals(entries, ContactImportPolicy.filterEntries(entries, "  "))
+        assertTrue(ContactImportPolicy.filterEntries(entries, "luca").isEmpty())
+    }
+
     @Test fun uniqueOptionsDropsFormattingDuplicatesAndInvalidNumbers() {
         val result = ContactImportPolicy.uniqueOptions(
             listOf(

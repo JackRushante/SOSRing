@@ -2,11 +2,11 @@ package com.lorenzomarci.sosring
 
 import android.Manifest
 import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.pm.PackageManager
-import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -18,12 +18,15 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.ListView
 import android.widget.NumberPicker
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -547,35 +550,96 @@ private fun setupRecyclerView() {
             permissionLauncher.launch(arrayOf(Manifest.permission.READ_CONTACTS))
             return
         }
-        contactPickerLauncher.launch(null)
+        try {
+            contactPickerLauncher.launch(null)
+        } catch (e: ActivityNotFoundException) {
+            showContactList()
+        } catch (e: SecurityException) {
+            showContactList()
+        }
     }
 
     private fun handleContactPicked(contactUri: Uri) {
-        var name = ""
-        var contactId = ""
-        val ctx = requireContext()
+        val entry = try {
+            readPickedContact(contactUri)
+        } catch (e: SecurityException) {
+            null
+        } catch (e: IllegalArgumentException) {
+            null
+        }
+        if (entry == null) showContactList() else importContact(entry)
+    }
 
-        val nameCursor: Cursor? = ctx.contentResolver.query(
+    private fun readPickedContact(contactUri: Uri): ContactEntry? =
+        requireContext().contentResolver.query(
             contactUri, arrayOf(ContactsContract.Contacts.DISPLAY_NAME, ContactsContract.Contacts._ID),
             null, null, null
-        )
-        nameCursor?.use {
-            if (it.moveToFirst()) {
-                name = it.getString(it.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME)) ?: ""
-                contactId = it.getString(it.getColumnIndexOrThrow(ContactsContract.Contacts._ID)) ?: ""
-            }
+        )?.use {
+            if (!it.moveToFirst()) return@use null
+            val id = it.getString(it.getColumnIndexOrThrow(ContactsContract.Contacts._ID)).orEmpty()
+            val name = it.getString(it.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME)).orEmpty()
+            if (id.isBlank()) null else ContactEntry(id, name)
         }
 
-        val phoneOptions = readContactPhones(contactId)
-        if (phoneOptions.isEmpty()) {
-            Toast.makeText(ctx, getString(R.string.no_phone_found), Toast.LENGTH_LONG).show()
+    private fun importContact(entry: ContactEntry) {
+        val phoneOptions = readContactPhones(entry.id)
+        when (phoneOptions.size) {
+            0 -> Toast.makeText(requireContext(), getString(R.string.no_phone_found), Toast.LENGTH_LONG).show()
+            1 -> showContactConfirmation(entry.name, phoneOptions.single().number)
+            else -> showContactNumberSelection(entry.name, phoneOptions)
+        }
+    }
+
+    private fun readContactEntries(): List<ContactEntry> {
+        val rows = mutableListOf<ContactEntry>()
+        try {
+            requireContext().contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+                ),
+                null, null, null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    rows += ContactEntry(cursor.getString(0).orEmpty(), cursor.getString(1).orEmpty())
+                }
+            }
+        } catch (e: SecurityException) {
+            rows.clear()
+        }
+        return ContactImportPolicy.contactEntries(rows)
+    }
+
+    private fun showContactList() {
+        val entries = readContactEntries()
+        if (entries.isEmpty()) {
+            Toast.makeText(requireContext(), getString(R.string.contact_list_empty), Toast.LENGTH_LONG).show()
+            showManualAddDialog()
             return
         }
 
-        if (phoneOptions.size == 1) {
-            showContactConfirmation(name, phoneOptions.single().number)
-        } else {
-            showContactNumberSelection(name, phoneOptions)
+        val view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_contact_list, null)
+        val list = view.findViewById<ListView>(R.id.lvContacts)
+        var shown = entries
+        val names = ArrayAdapter(
+            requireContext(), android.R.layout.simple_list_item_1, shown.map { it.name }.toMutableList()
+        )
+        list.adapter = names
+        view.findViewById<EditText>(R.id.etContactSearch).doAfterTextChanged { text ->
+            shown = ContactImportPolicy.filterEntries(entries, text?.toString().orEmpty())
+            names.clear()
+            names.addAll(shown.map { it.name })
+        }
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.choice_from_contacts))
+            .setView(view)
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
+        list.setOnItemClickListener { _, _, position, _ ->
+            dialog.dismiss()
+            importContact(shown[position])
         }
     }
 
