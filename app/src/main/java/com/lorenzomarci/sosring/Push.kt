@@ -26,7 +26,12 @@ object Push {
     fun liveEngine(): PushEngine? = PushProvider.liveEngine()
     fun verifySetup(context: Context): PushSetupStatus = PushProvider.verifySetup(context)
     fun locationBlock(context: Context, contact: VipContact): String? = PushProvider.locationBlock(context, contact)
-    fun showContactStatus(activity: Activity, contact: VipContact) = PushProvider.showContactStatus(activity, contact)
+    fun contactSignal(context: Context, contact: VipContact): ContactSignal? = PushProvider.contactSignal(context, contact)
+    fun isWatched(context: Context, contact: VipContact): Boolean = PushProvider.isWatched(context, contact)
+
+    fun setWatched(context: Context, contact: VipContact, watched: Boolean) =
+        PushProvider.setWatched(context, contact, watched)
+
     fun ensureRegistered(activity: Activity) = PushProvider.ensureRegistered(activity)
 
     fun requestLocation(context: Context, contact: VipContact): Boolean =

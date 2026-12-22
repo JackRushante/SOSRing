@@ -3,9 +3,13 @@ package com.lorenzomarci.sosring
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 
 abstract class BaseActivity : AppCompatActivity() {
+
+    protected open val statusBarAttribute: Int = android.R.attr.colorBackground
+    protected open val navigationBarAttribute: Int = android.R.attr.colorBackground
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(ThemeManager.themeResId(PrefsManager(this).themePalette))
@@ -30,16 +34,22 @@ abstract class BaseActivity : AppCompatActivity() {
 
     @Suppress("DEPRECATION")
     protected fun applySystemBars() {
-        val background = ThemeManager.color(this, android.R.attr.colorBackground)
-        window.statusBarColor = background
-        window.navigationBarColor = background
+        val statusBar = ThemeManager.color(this, statusBarAttribute)
+        val navigationBar = ThemeManager.color(this, navigationBarAttribute)
+        window.statusBarColor = statusBar
+        window.navigationBarColor = navigationBar
         window.isStatusBarContrastEnforced = false
         window.isNavigationBarContrastEnforced = false
 
-        val darkIcons = !ThemeManager.isDark(this)
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = darkIcons
-            isAppearanceLightNavigationBars = darkIcons
+            isAppearanceLightStatusBars = isLight(statusBar)
+            isAppearanceLightNavigationBars = isLight(navigationBar)
         }
+    }
+
+    private fun isLight(color: Int): Boolean = ColorUtils.calculateLuminance(color) > LIGHT_LUMINANCE
+
+    private companion object {
+        const val LIGHT_LUMINANCE = 0.4
     }
 }

@@ -45,7 +45,7 @@ class MainActivity : BaseActivity() {
 
         binding.navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
-                R.id.nav_home -> loadFragment(HomeFragment(), getString(R.string.nav_home))
+                R.id.nav_home -> loadFragment(HomeFragment(), getString(R.string.app_name))
                 R.id.nav_settings -> loadFragment(SettingsFragment(), getString(R.string.nav_settings))
                 R.id.nav_location_log -> loadFragment(LocationLogFragment(), getString(R.string.nav_location_log))
                 R.id.nav_privacy -> loadFragment(PrivacyFragment(), getString(R.string.nav_privacy))
@@ -57,7 +57,7 @@ class MainActivity : BaseActivity() {
         }
 
         if (savedInstanceState == null) {
-            loadFragment(HomeFragment(), getString(R.string.nav_home))
+            loadFragment(HomeFragment(), getString(R.string.app_name))
             binding.navigationView.setCheckedItem(R.id.nav_home)
         }
 
@@ -140,7 +140,7 @@ class MainActivity : BaseActivity() {
         } else {
             val current = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
             if (current !is HomeFragment) {
-                loadFragment(HomeFragment(), getString(R.string.nav_home))
+                loadFragment(HomeFragment(), getString(R.string.app_name))
                 binding.navigationView.setCheckedItem(R.id.nav_home)
             } else {
                 super.onBackPressed()

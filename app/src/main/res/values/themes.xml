@@ -1,32 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  SOS Ring — Stile 2A "Indaco"  ·  values/themes.xml (base + CHIARO)
-  Sostituisce app/src/main/res/values/themes.xml
-  Base Material3 DayNight: i valori di notte arrivano da values-night/ (colors + questo file duplicato).
--->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.SOSRing.Base" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorOnPrimary">@color/on_primary</item>
-
-        <!-- Superfici -->
         <item name="android:colorBackground">@color/bg</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorSurfaceVariant">@color/surface_alt</item>
         <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnBackground">@color/ink</item>
+        <item name="colorSurfaceBright">@color/surface</item>
+        <item name="colorSurfaceDim">@color/bg</item>
+        <item name="colorSurfaceContainerLowest">@color/surface</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_alt</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorOnSurfaceVariant">@color/ink_secondary</item>
-        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutline">@color/outline_strong</item>
         <item name="colorError">@color/status_missing</item>
 
-        <!-- Forma: raggi generosi (look "Custode") -->
         <item name="shapeAppearanceCornerSmall">@style/Shape.SOSRing.Small</item>
         <item name="shapeAppearanceCornerMedium">@style/Shape.SOSRing.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/Shape.SOSRing.Large</item>
 
-        <!-- Tipografia -->
-        <item name="fontFamily">@font/manrope</item>
-        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:fontFamily">@font/figtree</item>
 
-        <!-- System bars -->
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
@@ -35,99 +34,296 @@
         <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
     </style>
 
-    <style name="Theme.SOSRing.Indaco" parent="Theme.SOSRing.Base">
-        <item name="colorPrimary">@color/indaco_primary</item>
-        <item name="colorPrimaryContainer">@color/indaco_container</item>
-        <item name="colorOnPrimaryContainer">@color/indaco_on_container</item>
-        <item name="colorSecondary">@color/indaco_secondary</item>
-        <item name="colorSecondaryContainer">@color/indaco_secondary_bg</item>
-        <item name="colorTertiary">@color/indaco_accent</item>
-        <item name="tokenAccent">@color/indaco_accent</item>
-        <item name="tokenFaded">@color/indaco_faded</item>
-        <item name="tokenStatusOk">@color/indaco_status_ok</item>
-        <item name="tokenHeroBg">@color/indaco_hero_bg</item>
-        <item name="tokenHeroChipBg">@color/indaco_hero_chip_bg</item>
+    <style name="Theme.SOSRing.Corallo" parent="Theme.SOSRing.Base">
+        <item name="colorPrimary">@color/corallo_sel</item>
+        <item name="colorOnPrimary">@color/corallo_on_sel</item>
+        <item name="colorPrimaryContainer">@color/corallo_soft</item>
+        <item name="colorOnPrimaryContainer">@color/corallo_avatar_on</item>
+        <item name="colorSecondary">@color/corallo_sel</item>
+        <item name="colorOnSecondary">@color/corallo_on_sel</item>
+        <item name="colorSecondaryContainer">@color/corallo_soft</item>
+        <item name="colorOnSecondaryContainer">@color/corallo_avatar_on</item>
+        <item name="colorTertiary">@color/corallo_action</item>
+        <item name="colorOnTertiary">@color/corallo_on_action</item>
+        <item name="colorTertiaryContainer">@color/corallo_soft_alt</item>
+        <item name="colorOnTertiaryContainer">@color/corallo_avatar_on</item>
+        <item name="tokenAccent">@color/corallo_sel</item>
+        <item name="tokenOnAccent">@color/corallo_on_sel</item>
+        <item name="tokenSoft">@color/corallo_soft</item>
+        <item name="tokenSoftAlt">@color/corallo_soft_alt</item>
+        <item name="tokenOnSoft">@color/corallo_on_soft</item>
+        <item name="tokenOnAvatar">@color/corallo_avatar_on</item>
+        <item name="tokenHeroBg">@color/corallo_hero</item>
+        <item name="tokenHeroOn">@color/corallo_hero_on</item>
+        <item name="tokenHeroMuted">@color/corallo_hero_muted</item>
+        <item name="tokenHeroButton">@color/corallo_hero_button</item>
+        <item name="tokenHeroRing">@color/corallo_hero_ring</item>
+        <item name="tokenHeroAvatar">@color/corallo_hero_avatar</item>
+        <item name="tokenHeroOnAvatar">@color/corallo_hero_avatar_on</item>
+        <item name="tokenAction">@color/corallo_action</item>
+        <item name="tokenOnAction">@color/corallo_on_action</item>
+        <item name="tokenPath">@color/corallo_path</item>
+        <item name="tokenStatusOk">@color/corallo_sel</item>
     </style>
 
-    <style name="Theme.SOSRing.Teal" parent="Theme.SOSRing.Base">
-        <item name="colorPrimary">@color/teal_primary</item>
-        <item name="colorPrimaryContainer">@color/teal_container</item>
-        <item name="colorOnPrimaryContainer">@color/teal_on_container</item>
-        <item name="colorSecondary">@color/teal_secondary</item>
-        <item name="colorSecondaryContainer">@color/teal_secondary_bg</item>
-        <item name="colorTertiary">@color/teal_accent</item>
-        <item name="tokenAccent">@color/teal_accent</item>
-        <item name="tokenFaded">@color/teal_faded</item>
-        <item name="tokenStatusOk">@color/teal_status_ok</item>
-        <item name="tokenHeroBg">@color/teal_hero_bg</item>
-        <item name="tokenHeroChipBg">@color/teal_hero_chip_bg</item>
+    <style name="Theme.SOSRing.Petrolio" parent="Theme.SOSRing.Base">
+        <item name="colorPrimary">@color/petrolio_sel</item>
+        <item name="colorOnPrimary">@color/petrolio_on_sel</item>
+        <item name="colorPrimaryContainer">@color/petrolio_soft</item>
+        <item name="colorOnPrimaryContainer">@color/petrolio_avatar_on</item>
+        <item name="colorSecondary">@color/petrolio_sel</item>
+        <item name="colorOnSecondary">@color/petrolio_on_sel</item>
+        <item name="colorSecondaryContainer">@color/petrolio_soft</item>
+        <item name="colorOnSecondaryContainer">@color/petrolio_avatar_on</item>
+        <item name="colorTertiary">@color/petrolio_action</item>
+        <item name="colorOnTertiary">@color/petrolio_on_action</item>
+        <item name="colorTertiaryContainer">@color/petrolio_soft_alt</item>
+        <item name="colorOnTertiaryContainer">@color/petrolio_avatar_on</item>
+        <item name="tokenAccent">@color/petrolio_sel</item>
+        <item name="tokenOnAccent">@color/petrolio_on_sel</item>
+        <item name="tokenSoft">@color/petrolio_soft</item>
+        <item name="tokenSoftAlt">@color/petrolio_soft_alt</item>
+        <item name="tokenOnSoft">@color/petrolio_on_soft</item>
+        <item name="tokenOnAvatar">@color/petrolio_avatar_on</item>
+        <item name="tokenHeroBg">@color/petrolio_hero</item>
+        <item name="tokenHeroOn">@color/petrolio_hero_on</item>
+        <item name="tokenHeroMuted">@color/petrolio_hero_muted</item>
+        <item name="tokenHeroButton">@color/petrolio_hero_button</item>
+        <item name="tokenHeroRing">@color/petrolio_hero_ring</item>
+        <item name="tokenHeroAvatar">@color/petrolio_hero_avatar</item>
+        <item name="tokenHeroOnAvatar">@color/petrolio_hero_avatar_on</item>
+        <item name="tokenAction">@color/petrolio_action</item>
+        <item name="tokenOnAction">@color/petrolio_on_action</item>
+        <item name="tokenPath">@color/petrolio_path</item>
+        <item name="tokenStatusOk">@color/petrolio_sel</item>
     </style>
 
-    <style name="Theme.SOSRing.Argilla" parent="Theme.SOSRing.Base">
-        <item name="colorPrimary">@color/argilla_primary</item>
-        <item name="colorPrimaryContainer">@color/argilla_container</item>
-        <item name="colorOnPrimaryContainer">@color/argilla_on_container</item>
-        <item name="colorSecondary">@color/argilla_secondary</item>
-        <item name="colorSecondaryContainer">@color/argilla_secondary_bg</item>
-        <item name="colorTertiary">@color/argilla_accent</item>
-        <item name="tokenAccent">@color/argilla_accent</item>
-        <item name="tokenFaded">@color/argilla_faded</item>
-        <item name="tokenStatusOk">@color/argilla_status_ok</item>
-        <item name="tokenHeroBg">@color/argilla_hero_bg</item>
-        <item name="tokenHeroChipBg">@color/argilla_hero_chip_bg</item>
+    <style name="Theme.SOSRing.Grafite" parent="Theme.SOSRing.Base">
+        <item name="colorPrimary">@color/grafite_sel</item>
+        <item name="colorOnPrimary">@color/grafite_on_sel</item>
+        <item name="colorPrimaryContainer">@color/grafite_soft</item>
+        <item name="colorOnPrimaryContainer">@color/grafite_avatar_on</item>
+        <item name="colorSecondary">@color/grafite_sel</item>
+        <item name="colorOnSecondary">@color/grafite_on_sel</item>
+        <item name="colorSecondaryContainer">@color/grafite_soft</item>
+        <item name="colorOnSecondaryContainer">@color/grafite_avatar_on</item>
+        <item name="colorTertiary">@color/grafite_action</item>
+        <item name="colorOnTertiary">@color/grafite_on_action</item>
+        <item name="colorTertiaryContainer">@color/grafite_soft_alt</item>
+        <item name="colorOnTertiaryContainer">@color/grafite_avatar_on</item>
+        <item name="tokenAccent">@color/grafite_sel</item>
+        <item name="tokenOnAccent">@color/grafite_on_sel</item>
+        <item name="tokenSoft">@color/grafite_soft</item>
+        <item name="tokenSoftAlt">@color/grafite_soft_alt</item>
+        <item name="tokenOnSoft">@color/grafite_on_soft</item>
+        <item name="tokenOnAvatar">@color/grafite_avatar_on</item>
+        <item name="tokenHeroBg">@color/grafite_hero</item>
+        <item name="tokenHeroOn">@color/grafite_hero_on</item>
+        <item name="tokenHeroMuted">@color/grafite_hero_muted</item>
+        <item name="tokenHeroButton">@color/grafite_hero_button</item>
+        <item name="tokenHeroRing">@color/grafite_hero_ring</item>
+        <item name="tokenHeroAvatar">@color/grafite_hero_avatar</item>
+        <item name="tokenHeroOnAvatar">@color/grafite_hero_avatar_on</item>
+        <item name="tokenAction">@color/grafite_action</item>
+        <item name="tokenOnAction">@color/grafite_on_action</item>
+        <item name="tokenPath">@color/grafite_path</item>
+        <item name="tokenStatusOk">@color/grafite_sel</item>
     </style>
 
-    <style name="Theme.SOSRing.Ardesia" parent="Theme.SOSRing.Base">
-        <item name="colorPrimary">@color/ardesia_primary</item>
-        <item name="colorPrimaryContainer">@color/ardesia_container</item>
-        <item name="colorOnPrimaryContainer">@color/ardesia_on_container</item>
-        <item name="colorSecondary">@color/ardesia_secondary</item>
-        <item name="colorSecondaryContainer">@color/ardesia_secondary_bg</item>
-        <item name="colorTertiary">@color/ardesia_accent</item>
-        <item name="tokenAccent">@color/ardesia_accent</item>
-        <item name="tokenFaded">@color/ardesia_faded</item>
-        <item name="tokenStatusOk">@color/ardesia_status_ok</item>
-        <item name="tokenHeroBg">@color/ardesia_hero_bg</item>
-        <item name="tokenHeroChipBg">@color/ardesia_hero_chip_bg</item>
+    <style name="Theme.SOSRing.Laguna" parent="Theme.SOSRing.Base">
+        <item name="colorPrimary">@color/laguna_sel</item>
+        <item name="colorOnPrimary">@color/laguna_on_sel</item>
+        <item name="colorPrimaryContainer">@color/laguna_soft</item>
+        <item name="colorOnPrimaryContainer">@color/laguna_avatar_on</item>
+        <item name="colorSecondary">@color/laguna_sel</item>
+        <item name="colorOnSecondary">@color/laguna_on_sel</item>
+        <item name="colorSecondaryContainer">@color/laguna_soft</item>
+        <item name="colorOnSecondaryContainer">@color/laguna_avatar_on</item>
+        <item name="colorTertiary">@color/laguna_action</item>
+        <item name="colorOnTertiary">@color/laguna_on_action</item>
+        <item name="colorTertiaryContainer">@color/laguna_soft_alt</item>
+        <item name="colorOnTertiaryContainer">@color/laguna_avatar_on</item>
+        <item name="tokenAccent">@color/laguna_sel</item>
+        <item name="tokenOnAccent">@color/laguna_on_sel</item>
+        <item name="tokenSoft">@color/laguna_soft</item>
+        <item name="tokenSoftAlt">@color/laguna_soft_alt</item>
+        <item name="tokenOnSoft">@color/laguna_on_soft</item>
+        <item name="tokenOnAvatar">@color/laguna_avatar_on</item>
+        <item name="tokenHeroBg">@color/laguna_hero</item>
+        <item name="tokenHeroOn">@color/laguna_hero_on</item>
+        <item name="tokenHeroMuted">@color/laguna_hero_muted</item>
+        <item name="tokenHeroButton">@color/laguna_hero_button</item>
+        <item name="tokenHeroRing">@color/laguna_hero_ring</item>
+        <item name="tokenHeroAvatar">@color/laguna_hero_avatar</item>
+        <item name="tokenHeroOnAvatar">@color/laguna_hero_avatar_on</item>
+        <item name="tokenAction">@color/laguna_action</item>
+        <item name="tokenOnAction">@color/laguna_on_action</item>
+        <item name="tokenPath">@color/laguna_path</item>
+        <item name="tokenStatusOk">@color/laguna_sel</item>
     </style>
 
-    <!-- Forme -->
+    <style name="Theme.SOSRing.Cipria" parent="Theme.SOSRing.Base">
+        <item name="colorPrimary">@color/cipria_sel</item>
+        <item name="colorOnPrimary">@color/cipria_on_sel</item>
+        <item name="colorPrimaryContainer">@color/cipria_soft</item>
+        <item name="colorOnPrimaryContainer">@color/cipria_avatar_on</item>
+        <item name="colorSecondary">@color/cipria_sel</item>
+        <item name="colorOnSecondary">@color/cipria_on_sel</item>
+        <item name="colorSecondaryContainer">@color/cipria_soft</item>
+        <item name="colorOnSecondaryContainer">@color/cipria_avatar_on</item>
+        <item name="colorTertiary">@color/cipria_action</item>
+        <item name="colorOnTertiary">@color/cipria_on_action</item>
+        <item name="colorTertiaryContainer">@color/cipria_soft_alt</item>
+        <item name="colorOnTertiaryContainer">@color/cipria_avatar_on</item>
+        <item name="tokenAccent">@color/cipria_sel</item>
+        <item name="tokenOnAccent">@color/cipria_on_sel</item>
+        <item name="tokenSoft">@color/cipria_soft</item>
+        <item name="tokenSoftAlt">@color/cipria_soft_alt</item>
+        <item name="tokenOnSoft">@color/cipria_on_soft</item>
+        <item name="tokenOnAvatar">@color/cipria_avatar_on</item>
+        <item name="tokenHeroBg">@color/cipria_hero</item>
+        <item name="tokenHeroOn">@color/cipria_hero_on</item>
+        <item name="tokenHeroMuted">@color/cipria_hero_muted</item>
+        <item name="tokenHeroButton">@color/cipria_hero_button</item>
+        <item name="tokenHeroRing">@color/cipria_hero_ring</item>
+        <item name="tokenHeroAvatar">@color/cipria_hero_avatar</item>
+        <item name="tokenHeroOnAvatar">@color/cipria_hero_avatar_on</item>
+        <item name="tokenAction">@color/cipria_action</item>
+        <item name="tokenOnAction">@color/cipria_on_action</item>
+        <item name="tokenPath">@color/cipria_path</item>
+        <item name="tokenStatusOk">@color/cipria_sel</item>
+    </style>
+
     <style name="Shape.SOSRing.Small" parent="ShapeAppearance.Material3.Corner.Small">
-        <item name="cornerSize">14dp</item>
+        <item name="cornerSize">16dp</item>
     </style>
     <style name="Shape.SOSRing.Medium" parent="ShapeAppearance.Material3.Corner.Medium">
-        <item name="cornerSize">20dp</item>
+        <item name="cornerSize">24dp</item>
     </style>
     <style name="Shape.SOSRing.Large" parent="ShapeAppearance.Material3.Corner.Large">
-        <item name="cornerSize">26dp</item>
+        <item name="cornerSize">28dp</item>
     </style>
 
-    <!-- Bottone principale pieno (es. "Attiva", "Esporta") -->
     <style name="Widget.SOSRing.Button" parent="Widget.Material3.Button">
         <item name="backgroundTint">?attr/tokenAccent</item>
-        <item name="android:textColor">?attr/colorOnPrimary</item>
-        <item name="cornerRadius">14dp</item>
+        <item name="android:textColor">?attr/tokenOnAccent</item>
+        <item name="iconTint">?attr/tokenOnAccent</item>
+        <item name="cornerRadius">27dp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
-    <!-- FAB indaco -->
-    <style name="Widget.SOSRing.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
-        <item name="backgroundTint">?attr/tokenAccent</item>
-        <item name="tint">?attr/colorOnPrimary</item>
+    <style name="Widget.SOSRing.Button.Large">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:maxLines">2</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="Widget.SOSRing.Button.Large.Action">
+        <item name="backgroundTint">@color/action_background</item>
+        <item name="android:textColor">@color/action_text</item>
+        <item name="iconTint">@color/action_text</item>
+    </style>
+
+    <style name="Widget.SOSRing.Button.Large.Hero">
+        <item name="backgroundTint">?attr/tokenHeroButton</item>
+        <item name="android:textColor">?attr/tokenHeroOn</item>
+        <item name="iconTint">?attr/tokenHeroOn</item>
+    </style>
+
+    <style name="Widget.SOSRing.Button.Large.Soft">
+        <item name="backgroundTint">?attr/tokenSoft</item>
+        <item name="android:textColor">?attr/tokenOnAvatar</item>
+        <item name="iconTint">?attr/tokenOnAvatar</item>
+    </style>
+
+    <style name="Widget.SOSRing.Fab" parent="Widget.Material3.ExtendedFloatingActionButton.Primary">
+        <item name="backgroundTint">?attr/tokenAction</item>
+        <item name="android:textColor">?attr/tokenOnAction</item>
+        <item name="iconTint">?attr/tokenOnAction</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:letterSpacing">0</item>
         <item name="shapeAppearanceOverlay">@style/Shape.SOSRing.Fab</item>
     </style>
     <style name="Shape.SOSRing.Fab" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">20dp</item>
+        <item name="cornerSize">28dp</item>
     </style>
 
-    <!-- Card standard -->
-    <style name="Widget.SOSRing.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardCornerRadius">20dp</item>
+    <style name="Widget.SOSRing.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardCornerRadius">28dp</item>
         <item name="cardBackgroundColor">?attr/colorSurface</item>
-        <item name="strokeColor">?attr/colorOutline</item>
-        <item name="strokeWidth">1dp</item>
+        <item name="strokeWidth">0dp</item>
         <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.SOSRing.IconButton" parent="">
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:scaleType">center</item>
+        <item name="tint">@color/ink</item>
+    </style>
+
+    <style name="Widget.SOSRing.Segment" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/bg_segment</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.SOSRing.SwitchRow" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:minHeight">54dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Widget.SOSRing.RadioRow" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:minHeight">50dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.SOSRing.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+    </style>
+
+    <style name="TextAppearance.SOSRing.Row" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/figtree</item>
+        <item name="android:fontFamily">@font/figtree</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.SOSRing.Detail" parent="TextAppearance.SOSRing.Row">
+        <item name="android:textColor">@color/ink_secondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="TextAppearance.SOSRing.Section" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/figtree_bold</item>
+        <item name="android:fontFamily">@font/figtree_bold</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 </resources>

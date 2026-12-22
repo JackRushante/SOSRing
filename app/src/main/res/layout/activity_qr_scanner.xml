@@ -18,7 +18,7 @@
         android:layout_gravity="top"
         android:background="#CC14151C"
         android:gravity="center"
-        android:fontFamily="@font/manrope"
+        android:fontFamily="@font/figtree"
         android:padding="20dp"
         android:text="@string/qr_scanner_hint"
         android:textColor="#FFFFFF"

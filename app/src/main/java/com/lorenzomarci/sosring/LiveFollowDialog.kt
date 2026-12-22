@@ -30,7 +30,7 @@ object LiveFollowDialog {
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.live_track_dialog_title)
             .setView(view)
-            .setMessage(context.getString(R.string.live_track_dialog_message, picker.value))
+            .setMessage(R.string.live_track_dialog_message)
             .setPositiveButton(android.R.string.ok) { _, _ -> start(context, contact, picker.value, onStarted) }
             .setNegativeButton(R.string.btn_cancel, null)
             .show()

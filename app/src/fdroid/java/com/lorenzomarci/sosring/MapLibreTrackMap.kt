@@ -1,6 +1,7 @@
 package com.lorenzomarci.sosring
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.text.Html
@@ -23,9 +24,15 @@ import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
 import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
 import org.maplibre.android.style.layers.PropertyFactory.fillColor
 import org.maplibre.android.style.layers.PropertyFactory.fillOpacity
+import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
+import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
+import org.maplibre.android.style.layers.PropertyFactory.iconImage
+import org.maplibre.android.style.layers.PropertyFactory.lineCap
 import org.maplibre.android.style.layers.PropertyFactory.lineColor
+import org.maplibre.android.style.layers.PropertyFactory.lineJoin
 import org.maplibre.android.style.layers.PropertyFactory.lineOpacity
 import org.maplibre.android.style.layers.PropertyFactory.lineWidth
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -37,6 +44,9 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
 
     private val mapView: MapView
     private val chosen = MapSourceStore(context).source()
+    private val pathColor = ThemeManager.color(context, R.attr.tokenPath)
+    private var marker: Bitmap? = null
+    private var insets = 0 to 0
     private var map: MapLibreMap? = null
     private var active: MapSource = chosen
     private var mapStyle = PrefsManager(context).mapStyle
@@ -56,6 +66,10 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
     override val view: View get() = mapView
     override val styles =
         if (chosen is MapSource.Esri) listOf(MapStyle.SATELLITE, MapStyle.ROADS) else listOf(MapStyle.ROADS)
+
+    override fun setMarker(marker: Bitmap) {
+        this.marker = marker
+    }
 
     override fun onCreate(state: Bundle?, onReady: () -> Unit) {
         this.onReady = onReady
@@ -123,7 +137,9 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
         loadStyle()
     }
 
-    override fun setInsets(top: Int, bottom: Int) = Unit
+    override fun setInsets(top: Int, bottom: Int) {
+        insets = top to bottom
+    }
 
     override fun onUserMoved(listener: () -> Unit) {
         userMoved = listener
@@ -152,14 +168,15 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
         val zoom = if (firstFix) FIRST_FIX_ZOOM else currentMap.cameraPosition.zoom
         currentMap.animateCamera(
             CameraUpdateFactory.newCameraPosition(
-                CameraPosition.Builder().target(LatLng(lat, lon)).zoom(zoom).build()
+                CameraPosition.Builder().target(LatLng(lat, lon)).zoom(zoom)
+                    .padding(0.0, insets.first.toDouble(), 0.0, insets.second.toDouble()).build()
             ),
             CAMERA_MS
         )
     }
 
     private fun setupLayers(style: Style) {
-        val pathColor = Color.parseColor(PATH_COLOR)
+        marker?.let { style.addImage(MARKER_IMAGE_ID, it) }
         listOf(ACCURACY_SOURCE_ID, PATH_SOURCE_ID, START_SOURCE_ID, LATEST_SOURCE_ID).forEach {
             style.addSource(GeoJsonSource(it, emptyCollection()))
         }
@@ -172,7 +189,12 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
                 .withProperties(lineColor(pathColor), lineOpacity(0.45f), lineWidth(1f))
         )
         style.addLayer(
-            LineLayer("live-path-layer", PATH_SOURCE_ID).withProperties(lineColor(pathColor), lineWidth(5f))
+            LineLayer("live-path-casing-layer", PATH_SOURCE_ID)
+                .withProperties(lineColor(Color.WHITE), lineWidth(9f), lineCap(ROUND_CAP), lineJoin(ROUND_CAP))
+        )
+        style.addLayer(
+            LineLayer("live-path-layer", PATH_SOURCE_ID)
+                .withProperties(lineColor(pathColor), lineWidth(5f), lineCap(ROUND_CAP), lineJoin(ROUND_CAP))
         )
         style.addLayer(
             CircleLayer("live-start-layer", START_SOURCE_ID).withProperties(
@@ -180,9 +202,8 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
             )
         )
         style.addLayer(
-            CircleLayer("live-latest-layer", LATEST_SOURCE_ID).withProperties(
-                circleRadius(8f), circleColor(Color.parseColor(LATEST_COLOR)),
-                circleStrokeColor(Color.WHITE), circleStrokeWidth(3f)
+            SymbolLayer("live-latest-layer", LATEST_SOURCE_ID).withProperties(
+                iconImage(MARKER_IMAGE_ID), iconAllowOverlap(true), iconIgnorePlacement(true)
             )
         )
     }
@@ -211,8 +232,8 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
     companion object {
         private const val FIRST_FIX_ZOOM = 16.0
         private const val CAMERA_MS = 650
-        private const val PATH_COLOR = "#1565C0"
-        private const val LATEST_COLOR = "#FF6D00"
+        private const val MARKER_IMAGE_ID = "live-marker"
+        private const val ROUND_CAP = "round"
         private const val PATH_SOURCE_ID = "live-path-source"
         private const val LATEST_SOURCE_ID = "live-latest-source"
         private const val START_SOURCE_ID = "live-start-source"

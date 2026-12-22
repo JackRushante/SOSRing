@@ -1,5 +1,6 @@
 package com.lorenzomarci.sosring
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
 
@@ -9,6 +10,7 @@ interface TrackMap {
     val view: View
     val styles: List<MapStyle>
 
+    fun setMarker(marker: Bitmap) = Unit
     fun onCreate(state: Bundle?, onReady: () -> Unit)
     fun onStart()
     fun onResume()

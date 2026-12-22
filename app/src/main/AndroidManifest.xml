@@ -41,7 +41,7 @@
         android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.SOSRing.Indaco"
+        android:theme="@style/Theme.SOSRing.Corallo"
         tools:targetApi="34">
 
         <activity
@@ -55,6 +55,11 @@
 
         <activity
             android:name=".QrScannerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ContactActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 

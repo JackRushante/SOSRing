@@ -1,3 +1,4 @@
+New look: simpler home, a page for each contact, five colour themes.
 Positions now open on a map inside the app, with their age, accuracy and an Update position button.
 Choose the map: OpenStreetMap, Esri satellite with your own key, or a custom address.
 Live tracking: 5, 10 or 30 seconds, changeable while it runs.

@@ -20,8 +20,7 @@
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.SOSRing.Card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -65,164 +64,203 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:weightSum="4">
+                    android:layout_marginTop="10dp"
+                    android:baselineAligned="false">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/swatchIndaco"
+                        android:id="@+id/swatchCorallo"
+                        style="@style/Widget.SOSRing.Card"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="3dp"
                         android:layout_weight="1"
-                        android:clickable="true"
-                        android:contentDescription="@string/palette_indaco"
-                        android:focusable="true"
-                        app:cardBackgroundColor="@android:color/transparent"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="0dp"
+                        android:layout_marginHorizontal="2dp"
                         android:checkable="true"
-                        app:checkedIcon="@null"
-                        app:strokeColor="?attr/colorOutline"
-                        app:strokeWidth="1dp">
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/palette_corallo"
+                        app:cardBackgroundColor="@color/transparent"
+                        app:cardCornerRadius="18dp"
+                        app:cardForegroundColor="@color/transparent"
+                        app:checkedIcon="@null">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="6dp">
+                            android:gravity="center"
+                            android:paddingVertical="8dp">
 
                             <View
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/swatch_indaco" />
+                                android:background="@drawable/swatch_corallo" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/palette_indaco"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="11sp" />
+                                android:textSize="12sp"
+                                android:textColor="@color/ink"
+                                android:text="@string/palette_corallo"
+                                android:maxLines="1"
+                                android:layout_marginTop="6dp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/swatchTeal"
+                        android:id="@+id/swatchPetrolio"
+                        style="@style/Widget.SOSRing.Card"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="3dp"
                         android:layout_weight="1"
-                        android:clickable="true"
-                        android:contentDescription="@string/palette_teal"
-                        android:focusable="true"
-                        app:cardBackgroundColor="@android:color/transparent"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="0dp"
+                        android:layout_marginHorizontal="2dp"
                         android:checkable="true"
-                        app:checkedIcon="@null"
-                        app:strokeColor="?attr/colorOutline"
-                        app:strokeWidth="1dp">
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/palette_petrolio"
+                        app:cardBackgroundColor="@color/transparent"
+                        app:cardCornerRadius="18dp"
+                        app:cardForegroundColor="@color/transparent"
+                        app:checkedIcon="@null">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="6dp">
+                            android:gravity="center"
+                            android:paddingVertical="8dp">
 
                             <View
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/swatch_teal" />
+                                android:background="@drawable/swatch_petrolio" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/palette_teal"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="11sp" />
+                                android:textSize="12sp"
+                                android:textColor="@color/ink"
+                                android:text="@string/palette_petrolio"
+                                android:maxLines="1"
+                                android:layout_marginTop="6dp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/swatchArgilla"
+                        android:id="@+id/swatchGrafite"
+                        style="@style/Widget.SOSRing.Card"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="3dp"
                         android:layout_weight="1"
-                        android:clickable="true"
-                        android:contentDescription="@string/palette_argilla"
-                        android:focusable="true"
-                        app:cardBackgroundColor="@android:color/transparent"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="0dp"
+                        android:layout_marginHorizontal="2dp"
                         android:checkable="true"
-                        app:checkedIcon="@null"
-                        app:strokeColor="?attr/colorOutline"
-                        app:strokeWidth="1dp">
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/palette_grafite"
+                        app:cardBackgroundColor="@color/transparent"
+                        app:cardCornerRadius="18dp"
+                        app:cardForegroundColor="@color/transparent"
+                        app:checkedIcon="@null">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="6dp">
+                            android:gravity="center"
+                            android:paddingVertical="8dp">
 
                             <View
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/swatch_argilla" />
+                                android:background="@drawable/swatch_grafite" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/palette_argilla"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="11sp" />
+                                android:textSize="12sp"
+                                android:textColor="@color/ink"
+                                android:text="@string/palette_grafite"
+                                android:maxLines="1"
+                                android:layout_marginTop="6dp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/swatchArdesia"
+                        android:id="@+id/swatchLaguna"
+                        style="@style/Widget.SOSRing.Card"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
                         android:layout_weight="1"
-                        android:clickable="true"
-                        android:contentDescription="@string/palette_ardesia"
-                        android:focusable="true"
-                        app:cardBackgroundColor="@android:color/transparent"
-                        app:cardCornerRadius="16dp"
-                        app:cardElevation="0dp"
+                        android:layout_marginHorizontal="2dp"
                         android:checkable="true"
-                        app:checkedIcon="@null"
-                        app:strokeColor="?attr/colorOutline"
-                        app:strokeWidth="1dp">
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/palette_laguna"
+                        app:cardBackgroundColor="@color/transparent"
+                        app:cardCornerRadius="18dp"
+                        app:cardForegroundColor="@color/transparent"
+                        app:checkedIcon="@null">
 
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="6dp">
+                            android:gravity="center"
+                            android:paddingVertical="8dp">
 
                             <View
                                 android:layout_width="40dp"
                                 android:layout_height="40dp"
-                                android:background="@drawable/swatch_ardesia" />
+                                android:background="@drawable/swatch_laguna" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/palette_ardesia"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="11sp" />
+                                android:textSize="12sp"
+                                android:textColor="@color/ink"
+                                android:text="@string/palette_laguna"
+                                android:maxLines="1"
+                                android:layout_marginTop="6dp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/swatchCipria"
+                        style="@style/Widget.SOSRing.Card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginHorizontal="2dp"
+                        android:checkable="true"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="@string/palette_cipria"
+                        app:cardBackgroundColor="@color/transparent"
+                        app:cardCornerRadius="18dp"
+                        app:cardForegroundColor="@color/transparent"
+                        app:checkedIcon="@null">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:gravity="center"
+                            android:paddingVertical="8dp">
+
+                            <View
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="@drawable/swatch_cipria" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="12sp"
+                                android:textColor="@color/ink"
+                                android:text="@string/palette_cipria"
+                                android:maxLines="1"
+                                android:layout_marginTop="6dp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
@@ -388,7 +426,8 @@
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.SOSRing.Card"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"

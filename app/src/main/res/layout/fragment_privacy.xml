@@ -16,16 +16,6 @@
         android:paddingEnd="16dp"
         android:paddingBottom="28dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="14dp"
-            android:text="@string/privacy_title"
-            android:textColor="@color/ink_heading"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.SOSRing.Card"
             android:layout_width="match_parent"

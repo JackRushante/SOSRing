@@ -11,13 +11,14 @@
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="80dp">
+        android:paddingBottom="88dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="6dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/warningBanner"
@@ -27,22 +28,21 @@
                 android:layout_marginBottom="12dp"
                 android:visibility="gone"
                 app:cardBackgroundColor="@color/warning_bg"
-                app:cardCornerRadius="16dp"
-                app:strokeWidth="0dp">
+                app:cardCornerRadius="24dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:paddingStart="18dp"
+                    android:paddingEnd="8dp"
+                    android:paddingVertical="8dp">
 
                     <ImageView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_badge_warning"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:contentDescription="@null"
-                        android:padding="9dp"
                         android:src="@drawable/ic_alert"
                         app:tint="@color/warning" />
 
@@ -50,10 +50,10 @@
                         android:id="@+id/tvWarning"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
+                        android:textSize="14sp"
                         android:textColor="@color/ink"
-                        android:textSize="13sp" />
+                        android:layout_weight="1"
+                        android:layout_marginStart="12dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnWarningAction"
@@ -65,14 +65,216 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardService"
+            <FrameLayout
+                android:id="@+id/heroCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/tokenHeroBg"
-                app:cardCornerRadius="26dp"
-                app:cardElevation="0dp"
-                app:contentPadding="18dp">
+                android:background="@drawable/bg_hero">
+
+                <ImageView
+                    android:id="@+id/imgHeroRings"
+                    android:layout_width="118dp"
+                    android:layout_height="118dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/hero_rings"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginTop="3dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/imgHeroBell"
+                            android:layout_width="84dp"
+                            android:layout_height="84dp"
+                            android:background="@drawable/bg_hero_dot"
+                            android:contentDescription="@null"
+                            android:padding="23dp"
+                            android:src="@drawable/ic_bell"
+                            app:tint="?attr/tokenOnAction" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_weight="1"
+                            android:layout_marginStart="30dp">
+
+                            <TextView
+                                android:id="@+id/tvServiceState"
+                                android:layout_width="match_parent"
+                                android:layout_height="44dp"
+                                android:textSize="34sp"
+                                android:textColor="?attr/tokenHeroOn"
+                                android:textFontWeight="700"
+                                android:maxLines="1"
+                                android:text="@string/home_service_state_on"
+                                android:autoSizeTextType="uniform"
+                                android:autoSizeMinTextSize="22sp"
+                                android:autoSizeMaxTextSize="34sp"
+                                android:gravity="center_vertical" />
+
+                            <TextView
+                                android:id="@+id/tvHeroLine"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="15sp"
+                                android:textColor="?attr/tokenHeroMuted" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="14dp">
+
+                        <TextView
+                            android:id="@+id/tvHeroHint"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:textSize="14sp"
+                            android:textColor="?attr/tokenHeroMuted"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="12dp"
+                            android:lineSpacingExtra="2dp"
+                            android:text="@string/home_service_hint_on" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchService"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:contentDescription="@string/home_service_title"
+                            app:thumbTint="@color/switch_hero_thumb"
+                            app:trackDecorationTint="@color/transparent"
+                            app:trackTint="@color/switch_hero_track" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardPermissions"
+                style="@style/Widget.SOSRing.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="16sp"
+                        android:textColor="@color/ink"
+                        android:textFontWeight="700"
+                        android:text="@string/permissions_title" />
+
+                    <LinearLayout
+                        android:id="@+id/rowRuntime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:minHeight="60dp"
+                        android:paddingVertical="4dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="12dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:textColor="@color/ink"
+                                android:textFontWeight="600"
+                                android:text="@string/runtime_perm_label" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="14sp"
+                                android:textColor="@color/status_missing"
+                                android:text="@string/status_missing" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRequestRuntime"
+                            style="@style/Widget.SOSRing.Button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:text="@string/authorize" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/rowDnd"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:minHeight="60dp"
+                        android:paddingVertical="4dp"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="12dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:textColor="@color/ink"
+                                android:textFontWeight="600"
+                                android:text="@string/dnd_perm_label" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textSize="14sp"
+                                android:textColor="@color/status_missing"
+                                android:text="@string/status_missing" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRequestDnd"
+                            style="@style/Widget.SOSRing.Button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="48dp"
+                            android:text="@string/configure" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.SOSRing.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -80,396 +282,142 @@
                     android:orientation="vertical">
 
                     <LinearLayout
+                        android:id="@+id/rowCallMode"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <FrameLayout
-                            android:layout_width="72dp"
-                            android:layout_height="72dp"
-                            android:clipChildren="false"
-                            android:clipToPadding="false">
-
-                            <ImageView
-                                android:id="@+id/imgHeroPulse"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="@null"
-                                android:src="@drawable/pulse_ring" />
-
-                            <FrameLayout
-                                android:id="@+id/heroBellRing"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/bg_hero_ring">
-
-                                <ImageView
-                                    android:id="@+id/imgHeroBell"
-                                    android:layout_width="44dp"
-                                    android:layout_height="44dp"
-                                    android:layout_gravity="center"
-                                    android:background="@drawable/bg_hero_dot"
-                                    android:contentDescription="@null"
-                                    android:padding="12dp"
-                                    android:src="@drawable/ic_bell"
-                                    app:tint="?attr/tokenHeroBg" />
-                            </FrameLayout>
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tvHeroLabel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.04"
-                                android:text="@string/home_monitoring_label"
-                                android:textColor="?attr/tokenFaded"
-                                android:textFontWeight="700"
-                                android:textSize="12sp" />
-
-                            <TextView
-                                android:id="@+id/tvServiceState"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_service_state_on"
-                                android:textColor="@color/hero_on"
-                                android:textFontWeight="800"
-                                android:textSize="26sp" />
-
-                            <TextView
-                                android:id="@+id/tvHeroHint"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:text="@string/home_service_hint_off"
-                                android:textColor="@color/hero_off_muted"
-                                android:textSize="13sp"
-                                android:visibility="gone" />
-                        </LinearLayout>
-
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switchService"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minHeight="48dp"
-                            app:thumbTint="@color/switch_hero_thumb"
-                            app:trackDecorationTint="@android:color/transparent"
-                            app:trackTint="@color/switch_hero_track" />
-                    </LinearLayout>
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chipBypass"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        app:chipSpacingHorizontal="6dp"
-                        app:chipSpacingVertical="4dp"
-                        app:singleLine="false">
-
-                        <com.google.android.material.chip.Chip
-                            style="@style/Widget.Material3.Chip.Assist"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/hero_silent"
-                            android:textColor="@color/hero_chip_on"
-                            app:chipBackgroundColor="?attr/tokenHeroChipBg"
-                            app:chipIcon="@drawable/ic_check"
-                            app:chipIconTint="@color/hero_chip_on"
-                            app:chipStrokeWidth="0dp" />
-
-                        <com.google.android.material.chip.Chip
-                            style="@style/Widget.Material3.Chip.Assist"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/hero_vibrate"
-                            android:textColor="@color/hero_chip_on"
-                            app:chipBackgroundColor="?attr/tokenHeroChipBg"
-                            app:chipIcon="@drawable/ic_check"
-                            app:chipIconTint="@color/hero_chip_on"
-                            app:chipStrokeWidth="0dp" />
-
-                        <com.google.android.material.chip.Chip
-                            style="@style/Widget.Material3.Chip.Assist"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/hero_dnd"
-                            android:textColor="@color/hero_chip_on"
-                            app:chipBackgroundColor="?attr/tokenHeroChipBg"
-                            app:chipIcon="@drawable/ic_check"
-                            app:chipIconTint="@color/hero_chip_on"
-                            app:chipStrokeWidth="0dp" />
-                    </com.google.android.material.chip.ChipGroup>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCallModeSummary"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:layout_marginBottom="12dp" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardMuteTimer"
-                style="@style/Widget.SOSRing.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="46dp"
-                            android:layout_height="46dp"
-                            android:background="@drawable/bg_badge_warning"
-                            android:contentDescription="@null"
-                            android:padding="12dp"
-                            android:src="@drawable/ic_bell_off"
-                            app:tint="@color/warning" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnMuteTimer"
-                                style="@style/Widget.Material3.Button.TextButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:gravity="start|center_vertical"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:minWidth="0dp"
-                                android:minHeight="0dp"
-                                android:paddingHorizontal="0dp"
-                                android:text="@string/mute_button"
-                                android:textAllCaps="false"
-                                android:textColor="@color/ink"
-                                android:textFontWeight="700"
-                                android:textSize="15sp"
-                                app:rippleColor="@android:color/transparent" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/mute_subtitle"
-                                android:textColor="@color/ink_secondary"
-                                android:textSize="12sp" />
-                        </LinearLayout>
+                        android:orientation="horizontal"
+                        android:minHeight="64dp"
+                        android:paddingHorizontal="18dp"
+                        android:paddingVertical="8dp"
+                        android:background="?attr/selectableItemBackground">
 
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron"
-                            app:tint="@color/ink_muted" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvMuteCountdown"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:background="@drawable/bg_badge_warning"
-                        android:gravity="center"
-                        android:padding="12dp"
-                        android:textColor="@color/warning"
-                        android:textFontWeight="700"
-                        android:textSize="13sp"
-                        android:visibility="gone" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardPermissions"
-                style="@style/Widget.SOSRing.Card"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:text="@string/permissions_title"
-                        android:textColor="@color/ink_heading"
-                        android:textFontWeight="700"
-                        android:textSize="15sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="42dp"
-                            android:layout_height="42dp"
-                            android:background="@drawable/bg_badge_soft"
-                            android:contentDescription="@null"
-                            android:padding="10dp"
                             android:src="@drawable/ic_phone"
-                            app:tint="?attr/tokenAccent" />
+                            app:tint="@color/ink" />
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:orientation="vertical"
                             android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_marginStart="14dp">
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvCallModeTitle"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/runtime_perm_label"
+                                android:text="@string/home_calls_title"
+                                android:textSize="16sp"
                                 android:textColor="@color/ink"
-                                android:textFontWeight="600"
-                                android:textSize="13sp" />
+                                android:textFontWeight="600" />
 
                             <TextView
-                                android:id="@+id/tvRuntimeStatus"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvCallModeSubtitle"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textSize="12sp" />
+                                android:textSize="14sp"
+                                android:textColor="@color/ink_secondary" />
                         </LinearLayout>
 
                         <ImageView
-                            android:id="@+id/imgRuntimeOk"
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="@string/status_granted"
-                            android:src="@drawable/ic_shield_check"
-                            android:visibility="gone"
-                            app:tint="?attr/tokenStatusOk" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnRequestRuntime"
-                            style="@style/Widget.SOSRing.Button"
-                            android:layout_width="wrap_content"
-                            android:layout_height="44dp"
-                            android:text="@string/authorize"
-                            android:textSize="12sp" />
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron"
+                            app:tint="@color/ink_secondary"
+                            android:layout_marginStart="8dp" />
                     </LinearLayout>
 
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:layout_marginVertical="10dp"
-                        android:background="@color/outline" />
+                        android:background="@color/outline"
+                        android:layout_marginHorizontal="18dp" />
 
                     <LinearLayout
+                        android:id="@+id/rowMute"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:minHeight="64dp"
+                        android:paddingHorizontal="18dp"
+                        android:paddingVertical="8dp"
+                        android:background="?attr/selectableItemBackground">
 
                         <ImageView
-                            android:layout_width="42dp"
-                            android:layout_height="42dp"
-                            android:background="@drawable/bg_badge_soft"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
                             android:contentDescription="@null"
-                            android:padding="10dp"
-                            android:src="@drawable/ic_bell"
-                            app:tint="?attr/tokenAccent" />
+                            android:src="@drawable/ic_bell_off"
+                            app:tint="@color/ink" />
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:orientation="vertical"
                             android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:layout_marginStart="14dp">
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvMuteTitle"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/dnd_perm_label"
+                                android:textSize="16sp"
                                 android:textColor="@color/ink"
-                                android:textFontWeight="600"
-                                android:textSize="13sp" />
+                                android:textFontWeight="600" />
 
                             <TextView
-                                android:id="@+id/tvDndStatus"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/tvMuteSubtitle"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textSize="12sp" />
+                                android:textSize="14sp"
+                                android:textColor="@color/ink_secondary" />
                         </LinearLayout>
 
                         <ImageView
-                            android:id="@+id/imgDndOk"
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="@string/status_granted"
-                            android:src="@drawable/ic_shield_check"
-                            android:visibility="gone"
-                            app:tint="?attr/tokenStatusOk" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnRequestDnd"
-                            style="@style/Widget.SOSRing.Button"
-                            android:layout_width="wrap_content"
-                            android:layout_height="44dp"
-                            android:text="@string/configure"
-                            android:textSize="12sp" />
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_chevron"
+                            app:tint="@color/ink_secondary"
+                            android:layout_marginStart="8dp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
-                android:id="@+id/tvContactsTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:letterSpacing="0.02"
-                android:text="@string/contacts_title"
-                android:textColor="@color/ink_heading"
+                android:textSize="20sp"
+                android:textColor="@color/ink"
                 android:textFontWeight="700"
-                android:textSize="14sp" />
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:text="@string/contacts_title"
+                android:accessibilityHeading="true" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvContacts"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:nestedScrollingEnabled="false" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAdd"
         style="@style/Widget.SOSRing.Fab"
-        android:layout_width="56dp"
+        android:layout_width="wrap_content"
         android:layout_height="56dp"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:contentDescription="@string/add_contact"
-        app:srcCompat="@drawable/ic_plus" />
-
+        android:text="@string/btn_add"
+        app:icon="@drawable/ic_plus" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

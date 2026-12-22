@@ -1,3 +1,4 @@
+Nuovo aspetto: Home più semplice, una scheda per ogni contatto, cinque colori.
 Le posizioni si aprono su una mappa dentro l'app, con età, precisione e pulsante Aggiorna posizione.
 Scegli la mappa: OpenStreetMap, satellite Esri con la tua chiave, o un indirizzo personalizzato.
 Inseguimento ogni 5, 10 o 30 secondi, modificabile in corsa.

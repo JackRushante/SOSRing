@@ -27,13 +27,14 @@ data class LocationLogEntry(
 )
 
 enum class AppPalette {
-    INDACO,
-    TEAL,
-    ARGILLA,
-    ARDESIA;
+    CORALLO,
+    PETROLIO,
+    CIPRIA,
+    LAGUNA,
+    GRAFITE;
 
     companion object {
-        fun fromStoredOrdinal(value: Int): AppPalette = values().getOrElse(value) { INDACO }
+        fun fromStoredOrdinal(value: Int): AppPalette = values().getOrElse(value) { CORALLO }
     }
 }
 
@@ -130,7 +131,7 @@ class PrefsManager(context: Context) {
         set(value) = prefs.edit().putString("map_style", value.name).apply()
 
     var themePalette: AppPalette
-        get() = AppPalette.fromStoredOrdinal(prefs.getInt(KEY_THEME_PALETTE, AppPalette.INDACO.ordinal))
+        get() = AppPalette.fromStoredOrdinal(prefs.getInt(KEY_THEME_PALETTE, AppPalette.CORALLO.ordinal))
         set(value) = prefs.edit().putInt(KEY_THEME_PALETTE, value.ordinal).apply()
 
     var themeMode: Int

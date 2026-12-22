@@ -4,9 +4,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.fragment.app.Fragment
+import com.google.android.material.textview.MaterialTextView
 import com.lorenzomarci.sosring.databinding.FragmentLocationLogBinding
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class LocationLogFragment : Fragment() {
 
@@ -29,63 +32,45 @@ class LocationLogFragment : Fragment() {
     }
 
     private fun loadLogs() {
-        val prefs = PrefsManager(requireContext())
-        val container = binding.locationLogContainer
-        container.removeAllViews()
-
-        val logs = prefs.getLocationLogs().filter { it.type in SHOWN_TYPES }
-        val dateFormat = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
-
-        if (logs.isEmpty()) {
-            val empty = TextView(requireContext()).apply {
-                text = getString(R.string.location_log_empty)
-                textSize = 14f
-                setTextColor(requireContext().getColor(android.R.color.darker_gray))
-                setPadding(0, 16, 0, 16)
-            }
-            container.addView(empty)
-        } else {
-            logs.take(50).forEach { entry ->
-                val date = dateFormat.format(java.util.Date(entry.timestamp))
-                val label = if (entry.type == "incoming_denied") {
-                    getString(R.string.location_log_denied, entry.name)
-                } else if (entry.type == "incoming_failed") {
-                    getString(R.string.location_log_failed, entry.name)
-                } else if (entry.type == "followed") {
-                    getString(R.string.location_log_followed, entry.name)
-                } else {
-                    "\u2B07 ${getString(R.string.location_log_incoming, entry.name)}"
-                }
-                val tv = TextView(requireContext()).apply {
-                    text = "$label\n     $date"
-                    textSize = 14f
-                    setPadding(0, 8, 0, 8)
-                }
-                container.addView(tv)
-            }
+        binding.locationLogContainer.removeAllViews()
+        val logs = PrefsManager(requireContext()).getLocationLogs().filter { it.type in SHOWN_TYPES }
+        val dateFormat = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
+        if (logs.isEmpty()) addRow(getString(R.string.location_log_empty), null)
+        logs.take(MAX_REQUESTS).forEach { entry ->
+            addRow(getString(labelOf(entry.type), entry.name), dateFormat.format(Date(entry.timestamp)))
         }
         showClosures(dateFormat)
     }
 
-    private fun showClosures(dateFormat: java.text.DateFormat) {
-        val closures = AppExitLog.recent(requireContext(), MAX_CLOSURES)
-        if (closures.isEmpty()) return
-        addClosureRow(getString(R.string.app_exit_title), 24, bold = true)
-        closures.forEach { exit ->
-            addClosureRow("${getString(AppExitLog.labelOf(exit.cause))}\n     ${dateFormat.format(java.util.Date(exit.timestamp))}", 8)
-        }
+    private fun labelOf(type: String): Int = when (type) {
+        "incoming_denied" -> R.string.location_log_denied
+        "incoming_failed" -> R.string.location_log_failed
+        "followed" -> R.string.location_log_followed
+        else -> R.string.location_log_incoming
     }
 
-    private fun addClosureRow(label: String, topPadding: Int, bold: Boolean = false) {
-        binding.locationLogContainer.addView(TextView(requireContext()).apply {
-            text = label
-            textSize = 14f
-            if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(0, topPadding, 0, 8)
-        })
+    private fun showClosures(dateFormat: SimpleDateFormat) {
+        val closures = AppExitLog.recent(requireContext(), MAX_CLOSURES)
+        if (closures.isEmpty()) return
+        addText(getString(R.string.app_exit_title), R.style.TextAppearance_SOSRing_Section, topDp = 20)
+        closures.forEach { addRow(getString(AppExitLog.labelOf(it.cause)), dateFormat.format(Date(it.timestamp))) }
+    }
+
+    private fun addRow(label: String, date: String?) {
+        addText(label, R.style.TextAppearance_SOSRing_Row, topDp = 10)
+        if (date != null) addText(date, R.style.TextAppearance_SOSRing_Detail, topDp = 1)
+    }
+
+    private fun addText(content: String, style: Int, topDp: Int) {
+        val view = MaterialTextView(requireContext())
+        view.setTextAppearance(style)
+        view.text = content
+        view.setPadding(0, (topDp * resources.displayMetrics.density).toInt(), 0, 0)
+        binding.locationLogContainer.addView(view)
     }
 
     companion object {
+        private const val MAX_REQUESTS = 50
         private const val MAX_CLOSURES = 10
 
         // "incoming_failed": the request arrived but no position reached the requester.

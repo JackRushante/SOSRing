@@ -113,6 +113,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardChangePhone"
             style="@style/Widget.SOSRing.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -144,11 +145,19 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
-                        android:text="@string/security_change_phone"
+                        android:text="@string/security_lost_phone_title"
                         android:textColor="@color/ink"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/security_lost_phone_body"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="14sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnChangePhone"

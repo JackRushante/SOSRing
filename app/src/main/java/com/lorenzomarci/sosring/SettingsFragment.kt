@@ -68,16 +68,17 @@ class SettingsFragment : Fragment() {
 
     private fun setupAppearance() {
         val swatches = mapOf(
-            AppPalette.INDACO to binding.swatchIndaco,
-            AppPalette.TEAL to binding.swatchTeal,
-            AppPalette.ARGILLA to binding.swatchArgilla,
-            AppPalette.ARDESIA to binding.swatchArdesia
+            AppPalette.CORALLO to binding.swatchCorallo,
+            AppPalette.PETROLIO to binding.swatchPetrolio,
+            AppPalette.GRAFITE to binding.swatchGrafite,
+            AppPalette.LAGUNA to binding.swatchLaguna,
+            AppPalette.CIPRIA to binding.swatchCipria
         )
         val density = resources.displayMetrics.density
         val selectedWidth = (3 * density).toInt()
         val defaultWidth = (1 * density).toInt()
         val selectedColor = ThemeManager.color(requireContext(), com.google.android.material.R.attr.colorPrimary)
-        val defaultColor = ThemeManager.color(requireContext(), com.google.android.material.R.attr.colorOutline)
+        val defaultColor = ThemeManager.color(requireContext(), com.google.android.material.R.attr.colorOutlineVariant)
 
         swatches.forEach { (palette, card) ->
             val selected = palette == prefs.themePalette

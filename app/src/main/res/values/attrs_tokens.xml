@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <attr name="tokenAccent" format="color" />
-    <attr name="tokenFaded" format="color" />
-    <attr name="tokenStatusOk" format="color" />
+    <attr name="tokenOnAccent" format="color" />
+    <attr name="tokenSoft" format="color" />
+    <attr name="tokenSoftAlt" format="color" />
+    <attr name="tokenOnSoft" format="color" />
+    <attr name="tokenOnAvatar" format="color" />
     <attr name="tokenHeroBg" format="color" />
-    <attr name="tokenHeroChipBg" format="color" />
+    <attr name="tokenHeroOn" format="color" />
+    <attr name="tokenHeroMuted" format="color" />
+    <attr name="tokenHeroButton" format="color" />
+    <attr name="tokenHeroRing" format="color" />
+    <attr name="tokenHeroAvatar" format="color" />
+    <attr name="tokenHeroOnAvatar" format="color" />
+    <attr name="tokenAction" format="color" />
+    <attr name="tokenOnAction" format="color" />
+    <attr name="tokenPath" format="color" />
+    <attr name="tokenStatusOk" format="color" />
 </resources>

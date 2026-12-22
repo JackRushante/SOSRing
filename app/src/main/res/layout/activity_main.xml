@@ -8,7 +8,6 @@
     android:background="@color/bg"
     android:fitsSystemWindows="true">
 
-    <!-- Main content -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -21,6 +20,7 @@
             android:background="@color/bg"
             android:elevation="0dp"
             app:title="@string/app_name"
+            app:titleTextAppearance="@style/TextAppearance.SOSRing.Title"
             app:titleTextColor="@color/ink"
             app:navigationIcon="@drawable/ic_menu"
             app:navigationIconTint="@color/ink" />
@@ -31,7 +31,6 @@
             android:layout_height="match_parent" />
     </LinearLayout>
 
-    <!-- Navigation drawer -->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationView"
         android:layout_width="wrap_content"

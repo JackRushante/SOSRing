@@ -11,8 +11,13 @@ class AppPaletteTest {
         }
     }
 
-    @Test fun invalidStoredOrdinal_fallsBackToIndaco() {
-        assertEquals(AppPalette.INDACO, AppPalette.fromStoredOrdinal(-1))
-        assertEquals(AppPalette.INDACO, AppPalette.fromStoredOrdinal(Int.MAX_VALUE))
+    @Test fun invalidStoredOrdinal_fallsBackToCorallo() {
+        assertEquals(AppPalette.CORALLO, AppPalette.fromStoredOrdinal(-1))
+        assertEquals(AppPalette.CORALLO, AppPalette.fromStoredOrdinal(Int.MAX_VALUE))
+    }
+
+    @Test fun storedOrdinals_keepTheClosestOfTheFormerPalettes() {
+        val expected = listOf(AppPalette.CORALLO, AppPalette.PETROLIO, AppPalette.CIPRIA, AppPalette.LAGUNA)
+        assertEquals(expected, (0..3).map(AppPalette::fromStoredOrdinal))
     }
 }

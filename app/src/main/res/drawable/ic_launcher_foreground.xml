@@ -12,7 +12,7 @@
 
     <!-- Screen -->
     <path
-        android:fillColor="@color/primary_dark"
+        android:fillColor="@color/ic_launcher_background"
         android:pathData="M45,38 L63,38 L63,68 L45,68 Z" />
 
     <!-- Home button -->
@@ -22,14 +22,14 @@
 
     <!-- Sound wave 1 -->
     <path
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="@color/ic_launcher_bell"
         android:strokeWidth="2"
         android:fillColor="#00000000"
         android:pathData="M70,46 Q76,54 70,62" />
 
     <!-- Sound wave 2 -->
     <path
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="@color/ic_launcher_bell"
         android:strokeWidth="2"
         android:fillColor="#00000000"
         android:pathData="M75,40 Q84,54 75,68" />

@@ -9,20 +9,22 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.PopupMenu
+import android.widget.RadioButton
+import android.widget.TextView
 import android.widget.Toast
 import androidx.core.net.toUri
-import com.google.android.material.button.MaterialButton
 import com.lorenzomarci.sosring.databinding.ActivityLiveMapBinding
 
 class LiveMapActivity : BaseActivity() {
+
+    override val navigationBarAttribute: Int = com.google.android.material.R.attr.colorSurface
 
     private lateinit var binding: ActivityLiveMapBinding
     private lateinit var database: SosRingDatabase
     private lateinit var prefs: PrefsManager
     private lateinit var lastPositions: LastPositionStore
     private var trackMap: TrackMap? = null
-    private var intervalButtons: List<Pair<MaterialButton, Int>> = emptyList()
+    private var intervalButtons: List<Pair<RadioButton, Int>> = emptyList()
     private var sessionId = ""
     private var number = ""
     private var contactName = ""
@@ -86,7 +88,8 @@ class LiveMapActivity : BaseActivity() {
             binding.tvAttribution.text = text
             binding.tvAttribution.visibility = visibleIf(text.isNotEmpty())
         }
-        binding.btnMapStyle.visibility = visibleIf(map.styles.size > 1)
+        map.setMarker(MapMarker.create(this, ContactViews.initials(contactName)))
+        setupStyles(map)
         map.onUserMoved { setFollowEnabled(false) }
         map.onCreate(savedInstanceState?.getBundle(STATE_MAP)) {
             map.setStyle(prefs.mapStyle)
@@ -108,18 +111,16 @@ class LiveMapActivity : BaseActivity() {
             centerOnLatest(shownPoints, force = true)
         }
         binding.btnOpenMaps.setOnClickListener { openInMaps() }
-        binding.btnMapStyle.setOnClickListener { showStyleMenu(it) }
         binding.btnRefreshPosition.setOnClickListener { if (isPositionMode) requestPosition() else reopenPosition() }
         binding.btnFollow.setOnClickListener { follow() }
         binding.btnStopFollow.setOnClickListener { Push.liveEngine()?.stopLiveTracking(); refresh() }
         intervalButtons = listOf(binding.btnIntervalFast, binding.btnIntervalNormal, binding.btnIntervalLight)
             .zip(Push.liveEngine()?.liveIntervalOptions ?: LiveIntervalPolicy.OPTIONS)
         intervalButtons.forEach { (button, seconds) -> button.text = getString(intervalLabel(button.id), seconds) }
-        binding.intervalGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            val seconds = intervalButtons.firstOrNull { it.first.id == checkedId }?.second
-            if (isChecked && seconds != null) Push.liveEngine()?.updateLiveInterval(seconds)
+        intervalButtons.forEach { (button, seconds) ->
+            button.setOnClickListener { Push.liveEngine()?.updateLiveInterval(seconds) }
         }
-        binding.positionActions.visibility = visibleIf(isPositionMode)
+        showActions(position = isPositionMode, live = false)
     }
 
     private fun intervalLabel(buttonId: Int): Int = when (buttonId) {
@@ -196,14 +197,17 @@ class LiveMapActivity : BaseActivity() {
         }
         showStatus(status, multiline = problem != null || waiting)
         val accuracy = position?.takeIf { it.accuracy > 0f }
-            ?.let { getString(R.string.position_accuracy, it.accuracy.toInt()) }
-        showStats(listOfNotNull(age.takeIf { problem != null }, accuracy, batteryText(position)).joinToString(" · "))
+            ?.let { Figure(getString(R.string.accuracy_value, it.accuracy.toInt()), R.string.figure_accuracy) }
+        val battery = position?.battery?.let {
+            Figure(
+                getString(R.string.battery_short, it),
+                if (position.charging) R.string.figure_charging else R.string.figure_battery
+            )
+        }
+        showFigures(listOfNotNull(accuracy, battery), age.takeIf { problem != null })
         binding.btnRefreshPosition.isEnabled = canAsk(now)
         show(listOfNotNull(position?.toPoint(number)))
     }
-
-    private fun batteryText(position: KnownPosition?): String? =
-        position?.battery?.let { BatteryText.format(this, it, position.charging) }
 
     private fun canAsk(nowMs: Long): Boolean {
         val request = PositionRequests.current(number, nowMs)
@@ -229,23 +233,27 @@ class LiveMapActivity : BaseActivity() {
         val intervalMs = (engine?.liveIntervalSeconds ?: LiveIntervalPolicy.DEFAULT) * 1000L
         val state = LiveMapStateFactory.fromPoints(points, isLive, now, intervalMs = intervalMs)
         val problem = if (state.status in PROBLEM_STATES) engine?.liveProblem() else null
-        val battery = if (state.status == LiveMapStatus.LIVE) batteryText(lastPositions.get(number)) else null
-        showStatus(
-            problem ?: listOfNotNull(resolveStatusText(state), battery).joinToString(" · "),
-            multiline = problem != null
-        )
+        val known = if (state.status == LiveMapStatus.LIVE) lastPositions.get(number) else null
+        showStatus(problem ?: resolveStatusText(state), multiline = problem != null)
+        ContactViews.showBattery(binding.tvBattery, known?.battery, known?.charging == true)
         renderStats(points, includeRecent = state.status == LiveMapStatus.LIVE)
         renderLiveActions(engine)
         show(points)
     }
 
     private fun renderLiveActions(engine: PushEngine?) {
-        binding.liveActions.visibility = visibleIf(isLive)
-        val canChange = engine?.canChangeLiveInterval == true
-        binding.intervalGroup.visibility = visibleIf(canChange)
+        showActions(position = false, live = isLive)
+        val canChange = isLive && engine?.canChangeLiveInterval == true
+        binding.intervalPanel.visibility = visibleIf(canChange)
         if (!canChange) return
         val checked = intervalButtons.firstOrNull { it.second == engine?.liveIntervalSeconds }?.first?.id ?: return
-        if (binding.intervalGroup.checkedButtonId != checked) binding.intervalGroup.check(checked)
+        if (binding.intervalGroup.checkedRadioButtonId != checked) binding.intervalGroup.check(checked)
+    }
+
+    private fun showActions(position: Boolean, live: Boolean) {
+        binding.btnRefreshPosition.visibility = visibleIf(position)
+        binding.btnFollow.visibility = visibleIf(position && Push.supportsLiveTracking)
+        binding.btnStopFollow.visibility = visibleIf(live)
     }
 
     private fun endSession(nowMs: Long) {
@@ -257,8 +265,9 @@ class LiveMapActivity : BaseActivity() {
         if (wasLive && endReason == null) endReason = Push.liveEngine()?.liveEndReason()
         showStatus(endReason ?: resolveStatusText(state), multiline = endReason != null)
         renderStats(points, includeRecent = false)
-        binding.liveActions.visibility = View.GONE
-        binding.positionActions.visibility = visibleIf(wasLive && contact() != null)
+        binding.intervalPanel.visibility = View.GONE
+        binding.tvBattery.visibility = View.GONE
+        showActions(position = wasLive && contact() != null, live = false)
         val lastKnown = points.ifEmpty { shownPoints }.ifEmpty { listOfNotNull(lastPositions.get(number)?.toPoint(number)) }
         show(lastKnown)
         refreshHandler.removeCallbacks(refreshRunnable)
@@ -277,28 +286,41 @@ class LiveMapActivity : BaseActivity() {
         binding.tvStatus.text = text
     }
 
-    private fun showStats(text: String) {
-        binding.tvStats.text = text
-        binding.tvStats.visibility = visibleIf(text.isNotEmpty())
+    private fun showFigures(figures: List<Figure>, note: String?) {
+        val slots = listOf(
+            Triple(binding.figure1, binding.tvFigure1, binding.tvFigure1Label),
+            Triple(binding.figure2, binding.tvFigure2, binding.tvFigure2Label),
+            Triple(binding.figure3, binding.tvFigure3, binding.tvFigure3Label)
+        )
+        slots.forEachIndexed { index, (slot, value, label) -> showFigure(figures.getOrNull(index), slot, value, label) }
+        binding.figures.visibility = visibleIf(figures.isNotEmpty())
+        binding.tvFiguresNote.text = note
+        binding.tvFiguresNote.visibility = visibleIf(note != null)
+    }
+
+    private fun showFigure(figure: Figure?, slot: View, value: TextView, label: TextView) {
+        slot.visibility = visibleIf(figure != null)
+        if (figure == null) return
+        value.text = figure.value
+        label.setText(figure.labelRes)
     }
 
     private fun renderStats(points: List<LocationPoint>, includeRecent: Boolean) {
         val stats = LiveTrackStatsPolicy.compute(points, includeRecent)
         if (stats == null) {
-            showStats("")
+            showFigures(emptyList(), null)
             return
         }
-        val duration = formatDuration(stats.durationMs)
-        val distance = formatDistance(stats.distanceMeters)
+        val duration = Figure(formatDuration(stats.durationMs), R.string.figure_duration)
+        val distance = Figure(formatDistance(stats.distanceMeters), R.string.figure_distance)
         val average = formatSpeed(stats.averageKmh)
         val recent = if (includeRecent) measuredSpeed(points.last()) ?: stats.recentKmh else null
-        showStats(
-            if (recent != null) {
-                getString(R.string.live_map_stats_recent, duration, distance, average, formatSpeed(recent))
-            } else {
-                getString(R.string.live_map_stats, duration, distance, average)
-            }
-        )
+        if (recent != null) {
+            val now = Figure(formatSpeed(recent), R.string.figure_now)
+            showFigures(listOf(duration, distance, now), getString(R.string.live_map_average, average))
+        } else {
+            showFigures(listOf(duration, distance, Figure(average, R.string.figure_average)), null)
+        }
     }
 
     private fun measuredSpeed(latest: LocationPoint): Double? =
@@ -327,7 +349,7 @@ class LiveMapActivity : BaseActivity() {
         if (followEnabled == enabled) return
         followEnabled = enabled
         binding.btnRecenter.setBackgroundResource(
-            if (enabled) R.drawable.bg_badge_soft else R.drawable.live_map_panel_bg
+            if (enabled) R.drawable.bg_circle_soft else R.drawable.bg_circle_neutral
         )
     }
 
@@ -380,29 +402,27 @@ class LiveMapActivity : BaseActivity() {
 
     private fun contact(): VipContact? = prefs.getContacts().find { it.number == number }
 
-    private fun showStyleMenu(anchor: View) {
-        val map = trackMap ?: return
-        val menu = PopupMenu(this, anchor)
+    private fun setupStyles(map: TrackMap) {
+        binding.styleGroup.visibility = visibleIf(map.styles.size > 1)
         map.styles.forEach { style ->
-            menu.menu.add(MENU_GROUP, style.ordinal, style.ordinal, styleName(style)).isChecked = style == prefs.mapStyle
+            val button = layoutInflater.inflate(R.layout.view_segment, binding.styleGroup, false) as RadioButton
+            button.id = View.generateViewId()
+            button.setText(styleName(style))
+            binding.styleGroup.addView(button)
+            if (style == prefs.mapStyle) binding.styleGroup.check(button.id)
+            button.setOnClickListener {
+                prefs.mapStyle = style
+                map.setStyle(style)
+            }
         }
-        menu.menu.setGroupCheckable(MENU_GROUP, true, true)
-        menu.setOnMenuItemClickListener { item ->
-            val style = MapStyle.entries[item.itemId]
-            prefs.mapStyle = style
-            map.setStyle(style)
-            true
-        }
-        menu.show()
     }
 
-    private fun styleName(style: MapStyle): String = getString(
+    private fun styleName(style: MapStyle): Int =
         when (style) {
             MapStyle.SATELLITE -> R.string.map_style_satellite
             MapStyle.ROADS -> R.string.map_style_roads
             MapStyle.TERRAIN -> R.string.map_style_terrain
         }
-    )
 
     private fun openInMaps() {
         val uri = LiveMapUriFactory.latestPointUri(shownPoints, contactName)
@@ -442,6 +462,8 @@ class LiveMapActivity : BaseActivity() {
         }
     }
 
+    private class Figure(val value: String, val labelRes: Int)
+
     companion object {
         private const val PROBLEM_MAX_LINES = 8
         private const val EXTRA_SESSION_ID = "session_id"
@@ -451,7 +473,6 @@ class LiveMapActivity : BaseActivity() {
         private const val EXTRA_REQUEST = "request"
         private const val STATE_MAP = "map"
         private const val STATE_END_REASON = "end_reason"
-        private const val MENU_GROUP = 1
         private const val REFRESH_MS = 2_000L
         private const val POSITION_REFRESH_MS = 1_000L
         private val PROBLEM_STATES = setOf(LiveMapStatus.WAITING_FIRST, LiveMapStatus.STALLED)

@@ -9,7 +9,7 @@ import com.lorenzomarci.sosring.databinding.ViewCallAlertSettingsBinding
 
 object CallAlertSettingsUi {
     fun summary(context: Context, prefs: PrefsManager): String = context.getString(
-        if (prefs.callAlertMode == CallAlertMode.SECOND) R.string.call_mode_summary_second else R.string.call_mode_summary_first,
+        if (prefs.callAlertMode == CallAlertMode.SECOND) R.string.call_mode_second else R.string.call_mode_first,
         prefs.repeatCallWindowMinutes
     )
 

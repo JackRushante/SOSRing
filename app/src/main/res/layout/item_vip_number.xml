@@ -6,98 +6,102 @@
     style="@style/Widget.SOSRing.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardCornerRadius="18dp"
-    app:contentPadding="12dp">
+    android:layout_marginBottom="8dp"
+    app:cardCornerRadius="24dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="10dp">
 
-        <FrameLayout
-            android:layout_width="42dp"
-            android:layout_height="42dp"
-            android:layout_marginEnd="12dp"
-            android:background="@drawable/bg_avatar_circle">
-
-            <TextView
-                android:id="@+id/tvAvatar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:textColor="?attr/tokenAccent"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                tools:text="MM" />
-        </FrameLayout>
+        <TextView
+            android:id="@+id/tvAvatar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:textSize="16sp"
+            android:textColor="?attr/tokenOnAvatar"
+            android:textFontWeight="700"
+            android:background="@drawable/bg_avatar_circle"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            tools:text="MA" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp">
 
             <TextView
                 android:id="@+id/tvName"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textSize="18sp"
                 android:textColor="@color/ink"
                 android:textFontWeight="700"
-                android:textSize="15sp" />
+                android:maxLines="1"
+                android:ellipsize="end"
+                tools:text="Mamma" />
 
-            <TextView
-                android:id="@+id/tvNumber"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/ink_secondary"
-                android:textSize="12sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginTop="2dp">
+
+                <TextView
+                    android:id="@+id/tvSummary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="14sp"
+                    android:textColor="@color/ink_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:layout_marginEnd="10dp"
+                    tools:text="12 min fa" />
+
+                <TextView
+                    android:id="@+id/tvBattery"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="14sp"
+                    android:textColor="@color/ink_secondary"
+                    android:drawablePadding="5dp"
+                    android:maxLines="1"
+                    android:visibility="gone"
+                    android:drawableStart="@drawable/ic_battery"
+                    android:drawableTint="@color/ink_secondary" />
+            </LinearLayout>
         </LinearLayout>
 
         <ImageButton
-            android:id="@+id/btnGps"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="2dp"
-            android:background="@drawable/bg_pill_soft"
+            android:id="@+id/btnPosition"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circle_soft"
             android:contentDescription="@string/gps_icon_desc"
-            android:padding="11dp"
-            android:scaleType="centerInside"
-            android:src="@drawable/ic_gps"
+            android:scaleType="center"
+            android:src="@drawable/ic_pin_solid"
             android:visibility="gone"
-            app:tint="?attr/tokenAccent" />
-
-        <ImageButton
-            android:id="@+id/btnStop"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/stop_icon_desc"
-            android:padding="11dp"
-            android:src="@drawable/ic_stop"
-            android:visibility="gone"
-            app:tint="@color/danger" />
-
-        <ImageButton
-            android:id="@+id/btnMap"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/view_path_desc"
-            android:padding="11dp"
-            android:src="@drawable/ic_pin"
-            android:visibility="gone"
-            app:tint="?attr/tokenAccent" />
+            app:tint="?attr/tokenOnSoft" />
 
         <ImageButton
             android:id="@+id/btnMore"
             android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/more_icon_desc"
-            android:padding="10dp"
+            android:scaleType="center"
             android:src="@drawable/ic_more_vert"
-            app:tint="@color/ink_muted" />
+            app:tint="@color/ink_secondary" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -67,7 +67,11 @@ object PushProvider {
         P2pLiveController.stopIncomingIfRequester(context, number)
     }
 
-    fun showContactStatus(activity: Activity, contact: VipContact) {}
+    fun contactSignal(context: Context, contact: VipContact): ContactSignal? = null
+
+    fun isWatched(context: Context, contact: VipContact): Boolean = false
+
+    fun setWatched(context: Context, contact: VipContact, watched: Boolean) = Unit
 
     fun ensureRegistered(activity: Activity) {
         val ack = UnifiedPush.getAckDistributor(activity)

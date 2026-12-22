@@ -10,10 +10,11 @@ import androidx.core.content.ContextCompat
 
 object ThemeManager {
     fun themeResId(palette: AppPalette): Int = when (palette) {
-        AppPalette.INDACO -> R.style.Theme_SOSRing_Indaco
-        AppPalette.TEAL -> R.style.Theme_SOSRing_Teal
-        AppPalette.ARGILLA -> R.style.Theme_SOSRing_Argilla
-        AppPalette.ARDESIA -> R.style.Theme_SOSRing_Ardesia
+        AppPalette.CORALLO -> R.style.Theme_SOSRing_Corallo
+        AppPalette.PETROLIO -> R.style.Theme_SOSRing_Petrolio
+        AppPalette.CIPRIA -> R.style.Theme_SOSRing_Cipria
+        AppPalette.LAGUNA -> R.style.Theme_SOSRing_Laguna
+        AppPalette.GRAFITE -> R.style.Theme_SOSRing_Grafite
     }
 
     fun applyNightMode(mode: Int) {
