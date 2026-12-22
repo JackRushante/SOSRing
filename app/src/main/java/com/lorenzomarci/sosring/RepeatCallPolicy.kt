@@ -62,6 +62,10 @@ class RepeatCallTracker {
         return RepeatCallPolicy.decide(mode, attempt.count, baseVolume, escalate)
     }
 
+    fun seedUnanswered(key: String, startedAt: Long) {
+        if (!busy && key !in history) history[key] = Attempt(startedAt, 1)
+    }
+
     fun onAnswered() {
         activeKey?.let(history::remove)
         activeAttempt = null

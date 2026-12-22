@@ -11,18 +11,17 @@ class PhoneStateReceiver : BroadcastReceiver() {
         if (intent.action != TelephonyManager.ACTION_PHONE_STATE_CHANGED) return
         if (CallMonitorService.getInstance() != null) return
         val prefs = PrefsManager(context)
-        if (!prefs.isServiceEnabled) return
 
         when (intent.getStringExtra(TelephonyManager.EXTRA_STATE)) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
                 val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER) ?: return
-                onRinging(context, prefs, number)
+                if (prefs.isServiceEnabled) onRinging(context, prefs, number)
             }
             TelephonyManager.EXTRA_STATE_OFFHOOK -> {
-                prefs.clearFallbackCall()
-                onCallChanged(context)
+                prefs.clearUnansweredCall()
+                onCallChanged(context, prefs)
             }
-            TelephonyManager.EXTRA_STATE_IDLE -> onCallChanged(context)
+            TelephonyManager.EXTRA_STATE_IDLE -> onCallChanged(context, prefs)
         }
     }
 
@@ -38,15 +37,17 @@ class PhoneStateReceiver : BroadcastReceiver() {
         if (!AlertGatePolicy.allowsCall(prefs.isServiceEnabled, prefs.isMuted, prefs.isInQuietPeriod())) return
         val mode = contact.callAlertMode.takeUnless { it == CallAlertMode.INHERIT } ?: prefs.callAlertMode
         val now = System.currentTimeMillis()
-        val sameCallerAgoMs = prefs.fallbackCallAt(contact.number)?.let { now - it }
-        prefs.saveFallbackCall(contact.number, now)
-        if (FallbackRingPolicy.shouldRing(mode, sameCallerAgoMs, prefs.repeatCallWindowMinutes * 60_000L)) {
+        val windowMs = prefs.repeatCallWindowMinutes * 60_000L
+        val savedAt = prefs.unansweredCallAt(contact.number)
+        prefs.saveUnansweredCall(contact.number, FallbackRingPolicy.firstCallAt(savedAt, now, windowMs))
+        if (FallbackRingPolicy.shouldRing(mode, savedAt?.let { now - it }, windowMs)) {
             EmergencyRinger.ring(context, contact)
         }
     }
 
-    private fun onCallChanged(context: Context) {
+    private fun onCallChanged(context: Context, prefs: PrefsManager) {
         EmergencyRinger.stop(context)
+        if (!prefs.isServiceEnabled) return
         try {
             CallMonitorService.start(context)
         } catch (e: Exception) {

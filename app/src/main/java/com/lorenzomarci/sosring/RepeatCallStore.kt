@@ -36,15 +36,26 @@ class RepeatCallStore(context: Context, private val prefs: PrefsManager, phoneBu
             MessageDigest.getInstance("SHA-256").digest(PhoneUtils.normalize(it.number).toByteArray())
                 .joinToString("") { byte -> "%02x".format(byte) }
         }
+        if (contact != null && key != null && allowed) shareUnansweredCall(contact, key)
         val result = tracker.onRinging(key, allowed, checkedElapsed, windowMs, mode, prefs.volumePercent,
             prefs.escalateCallVolume && !prefs.callRampEnabled)
         save()
         return result
     }
 
-    fun onAnswered() { checkGates(); tracker.onAnswered(); save() }
+    private fun shareUnansweredCall(contact: VipContact, key: String) {
+        if (tracker.busy) return
+        val savedAt = prefs.unansweredCallAt(contact.number)
+        val agoMs = savedAt?.let { checkedWall - it }
+        if (agoMs != null && FallbackRingPolicy.isWithin(agoMs, windowMs)) {
+            tracker.seedUnanswered(key, checkedElapsed - agoMs)
+        }
+        prefs.saveUnansweredCall(contact.number, FallbackRingPolicy.firstCallAt(savedAt, checkedWall, windowMs))
+    }
+
+    fun onAnswered() { checkGates(); prefs.clearUnansweredCall(); tracker.onAnswered(); save() }
     fun onIdle() { checkGates(); tracker.onIdle(); save() }
-    fun reset() { tracker.resetHistory(); save() }
+    fun reset() { prefs.clearUnansweredCall(); tracker.resetHistory(); save() }
 
     private fun checkGates(): Boolean {
         val now = SystemClock.elapsedRealtime()

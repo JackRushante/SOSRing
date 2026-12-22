@@ -12,6 +12,15 @@ object Push {
     fun canStart(context: Context): Boolean = PushProvider.canStart(context)
     fun start(context: Context) = PushProvider.start(context)
     fun engine(): PushEngine? = PushProvider.engine()
+
+    fun restart(context: Context) {
+        val running = engine()
+        if (running == null && CallMonitorService.getInstance() == null) return
+        running?.stop()
+        if (canStart(context)) start(context)
+        PushWatchdog.schedule(context)
+    }
+
     fun liveEngine(): PushEngine? = PushProvider.liveEngine()
     fun verifySetup(context: Context): PushSetupStatus = PushProvider.verifySetup(context)
     fun locationBlock(context: Context, contact: VipContact): String? = PushProvider.locationBlock(context, contact)

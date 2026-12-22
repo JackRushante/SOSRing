@@ -259,9 +259,7 @@ class SettingsFragment : Fragment() {
                 Toast.makeText(requireContext(), getString(R.string.location_server_saved), Toast.LENGTH_SHORT).show()
                 binding.tvLocationServer.text = getString(R.string.location_server_label, url)
                 checkNtfyHealth()
-                if (prefs.isServiceEnabled) {
-                    CallMonitorService.getInstance()?.restartPushEngine()
-                }
+                Push.restart(requireContext())
             } else {
                 Toast.makeText(requireContext(), getString(R.string.location_server_invalid), Toast.LENGTH_LONG).show()
             }

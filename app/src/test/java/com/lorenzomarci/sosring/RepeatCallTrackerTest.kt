@@ -5,6 +5,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RepeatCallTrackerTest {
+    @Test fun unansweredCallSeenWithoutTheServiceCountsAsTheFirstAttempt() {
+        val tracker = RepeatCallTracker()
+        tracker.seedUnanswered("a".repeat(64), 10_000L)
+        val decision = tracker.onRinging("a".repeat(64), true, 70_000L, 300_000L, CallAlertMode.SECOND, 100, false)
+        assertEquals(true, decision?.shouldRing)
+    }
+
+    @Test fun seedingDuringACallIsIgnored() {
+        val tracker = RepeatCallTracker()
+        tracker.onRinging("a".repeat(64), true, 10_000L, 300_000L, CallAlertMode.SECOND, 100, false)
+        tracker.seedUnanswered("b".repeat(64), 10_000L)
+        tracker.onIdle()
+        val decision = tracker.onRinging("b".repeat(64), true, 70_000L, 300_000L, CallAlertMode.SECOND, 100, false)
+        assertEquals(false, decision?.shouldRing)
+    }
+
     private val a = "a".repeat(64)
     private val b = "b".repeat(64)
     private val window = 300_000L

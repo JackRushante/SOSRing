@@ -104,12 +104,6 @@ class CallMonitorService : Service() {
 
     val pushEngine: PushEngine? get() = Push.engine()
 
-    fun restartPushEngine() {
-        Push.engine()?.stop()
-        if (Push.canStart(this)) Push.start(this)
-        PushWatchdog.schedule(this)
-    }
-
     private var updateChecker: UpdateChecker? = null
     private val updateHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val updateInterval = 12 * 60 * 60 * 1000L // 12 hours
@@ -161,6 +155,7 @@ class CallMonitorService : Service() {
                     if (isOverriding && overrideKind == OverrideKind.CALL) {
                         Log.i(TAG, "Call answered. Stopping ringtone.")
                         stopRingtoneAndVibration()
+                        notificationManager.cancel(OVERRIDE_NOTIFICATION_ID)
                     }
                 }
             }
