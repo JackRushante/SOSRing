@@ -15,6 +15,7 @@ interface PushEngine {
 
     /** Why the outgoing live session gets no positions, when known; shown on the live map. */
     fun liveProblem(): String? = null
+    fun liveEndReason(): String? = null
 
     /**
      * Enforcement opportunistico dello stato live su orologio a muro: i timer

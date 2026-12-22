@@ -61,6 +61,8 @@ class LiveMapActivity : BaseActivity() {
             return
         }
 
+        if (isLive && number.isBlank()) number = Push.liveEngine()?.liveContactNumber.orEmpty()
+
         binding.tvContactName.text = contactName
         setupMap(savedInstanceState)
         setupControls()
@@ -100,7 +102,7 @@ class LiveMapActivity : BaseActivity() {
         }
         binding.btnOpenMaps.setOnClickListener { openInMaps() }
         binding.btnMapStyle.setOnClickListener { showStyleMenu(it) }
-        binding.btnRefreshPosition.setOnClickListener { requestPosition() }
+        binding.btnRefreshPosition.setOnClickListener { if (isPositionMode) requestPosition() else reopenPosition() }
         binding.btnFollow.setOnClickListener { follow() }
         binding.btnStopFollow.setOnClickListener { Push.liveEngine()?.stopLiveTracking(); refresh() }
         val intervals = mapOf(
@@ -241,12 +243,15 @@ class LiveMapActivity : BaseActivity() {
 
     private fun endSession(nowMs: Long) {
         sessionEnded = true
+        val wasLive = isLive
         isLive = false
         val points = database.getPointsForSession(sessionId)
         val state = LiveMapStateFactory.fromPoints(points, isLive = false, nowMs = nowMs, sessionEnded = true)
-        showStatus(resolveStatusText(state), multiline = false)
+        val reason = if (wasLive) Push.liveEngine()?.liveEndReason() else null
+        showStatus(reason ?: resolveStatusText(state), multiline = reason != null)
         renderStats(points, includeRecent = false)
         binding.liveActions.visibility = View.GONE
+        binding.positionActions.visibility = visibleIf(wasLive && Push.opensPositionInApp && contact() != null)
         if (points.isNotEmpty()) show(points)
         refreshHandler.removeCallbacks(refreshRunnable)
     }
@@ -336,6 +341,11 @@ class LiveMapActivity : BaseActivity() {
         }
         setFollowEnabled(true)
         refresh()
+    }
+
+    private fun reopenPosition() {
+        startActivity(positionIntent(this, number, contactName, requestNow = true))
+        finish()
     }
 
     private fun follow() {
