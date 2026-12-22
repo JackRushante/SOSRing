@@ -98,18 +98,25 @@
                 app:tint="?attr/tokenOnSoft" />
         </LinearLayout>
 
-        <RadioGroup
-            android:id="@+id/styleGroup"
+        <HorizontalScrollView
+            android:id="@+id/stylePanel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_segments_surface"
             android:elevation="3dp"
-            android:orientation="horizontal"
-            android:padding="4dp"
-            android:visibility="gone"
-            android:contentDescription="@string/map_style_button" />
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <RadioGroup
+                android:id="@+id/styleGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/map_style_button"
+                android:orientation="horizontal"
+                android:padding="4dp" />
+        </HorizontalScrollView>
     </LinearLayout>
 
     <LinearLayout
@@ -283,24 +290,30 @@
                         android:id="@+id/btnIntervalFast"
                         style="@style/Widget.SOSRing.Segment"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:minHeight="52dp"
+                        android:paddingVertical="6dp"
                         android:paddingHorizontal="4dp" />
 
                     <RadioButton
                         android:id="@+id/btnIntervalNormal"
                         style="@style/Widget.SOSRing.Segment"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:minHeight="52dp"
+                        android:paddingVertical="6dp"
                         android:paddingHorizontal="4dp" />
 
                     <RadioButton
                         android:id="@+id/btnIntervalLight"
                         style="@style/Widget.SOSRing.Segment"
                         android:layout_width="0dp"
-                        android:layout_height="52dp"
+                        android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:minHeight="52dp"
+                        android:paddingVertical="6dp"
                         android:paddingHorizontal="4dp" />
                 </RadioGroup>
             </LinearLayout>

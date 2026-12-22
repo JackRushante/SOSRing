@@ -46,6 +46,7 @@
     <string name="no_phone_found">No phone number found for this contact</string>
     <string name="contact_list_search">Search contacts</string>
     <string name="contact_list_empty">No contacts with a phone number found. Enter the number manually.</string>
+    <string name="contact_number_taken">This number is already among your VIP contacts.</string>
     <string name="contact_invalid_input">Enter a name and a phone number with at least 4 digits.</string>
     <string name="contact_numbers_title">Select numbers for %1$s</string>
     <string name="contact_number_option">%1$s — %2$s</string>

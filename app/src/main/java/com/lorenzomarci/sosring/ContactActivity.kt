@@ -26,7 +26,7 @@ class ContactActivity : BaseActivity() {
     private lateinit var prefs: PrefsManager
     private lateinit var messageSwitches: Map<MessageApp, MaterialSwitch>
     private var number = ""
-    private var rendering = false
+    private var rendering = true
     private var pairingAwaitingAccess: MessageApp? = null
 
     private val refreshHandler = Handler(Looper.getMainLooper())
@@ -180,7 +180,7 @@ class ContactActivity : BaseActivity() {
     }
 
     private fun update(change: (VipContact) -> VipContact) {
-        ContactBook.save(this, prefs.getContacts().map { if (it.number == number) change(it) else it })
+        ContactBook.save(this, ContactListPolicy.changeFirst(prefs.getContacts(), number, change))
     }
 
     private fun resumePairingAfterAccessSettings() {
@@ -282,7 +282,9 @@ class ContactActivity : BaseActivity() {
             .setPositiveButton(R.string.btn_save) { _, _ ->
                 val newName = nameField.text.toString().trim()
                 val newNumber = numberField.text.toString().trim()
-                if (newName.isNotEmpty() && newNumber.length > MIN_NUMBER_LENGTH) {
+                if (ContactListPolicy.isTaken(prefs.getContacts(), newNumber, editing = contact.number)) {
+                    Toast.makeText(this, R.string.contact_number_taken, Toast.LENGTH_LONG).show()
+                } else if (newName.isNotEmpty() && newNumber.length > MIN_NUMBER_LENGTH) {
                     VipMessageAlerts.onContactChanged(this, contact.number, newNumber)
                     update { it.copy(name = newName, number = newNumber) }
                     number = newNumber
@@ -300,8 +302,9 @@ class ContactActivity : BaseActivity() {
             .setTitle(R.string.remove_contact_title)
             .setMessage(getString(R.string.remove_contact_msg, contact.name, contact.number))
             .setPositiveButton(R.string.btn_remove) { _, _ ->
-                VipMessageAlerts.onContactRemoved(this, contact.number)
-                ContactBook.save(this, prefs.getContacts().filterNot { it.number == contact.number })
+                val remaining = ContactListPolicy.removeFirst(prefs.getContacts(), contact.number)
+                if (remaining.none { it.number == contact.number }) VipMessageAlerts.onContactRemoved(this, contact.number)
+                ContactBook.save(this, remaining)
                 finish()
             }
             .setNegativeButton(R.string.btn_cancel, null)

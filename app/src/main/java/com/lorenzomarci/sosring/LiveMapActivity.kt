@@ -403,7 +403,7 @@ class LiveMapActivity : BaseActivity() {
     private fun contact(): VipContact? = prefs.getContacts().find { it.number == number }
 
     private fun setupStyles(map: TrackMap) {
-        binding.styleGroup.visibility = visibleIf(map.styles.size > 1)
+        binding.stylePanel.visibility = visibleIf(map.styles.size > 1)
         map.styles.forEach { style ->
             val button = layoutInflater.inflate(R.layout.view_segment, binding.styleGroup, false) as RadioButton
             button.id = View.generateViewId()

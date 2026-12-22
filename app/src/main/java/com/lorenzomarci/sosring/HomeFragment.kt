@@ -492,7 +492,9 @@ class HomeFragment : Fragment() {
             .setPositiveButton(getString(R.string.btn_add)) { _, _ ->
                 val finalName = etName.text.toString().trim()
                 val finalNumber = etNumber.text.toString().trim()
-                if (finalName.isNotEmpty() && finalNumber.length > 3) {
+                if (ContactListPolicy.isTaken(contacts, finalNumber)) {
+                    Toast.makeText(requireContext(), R.string.contact_number_taken, Toast.LENGTH_LONG).show()
+                } else if (finalName.isNotEmpty() && finalNumber.length > 3) {
                     contacts.add(VipContact(finalName, finalNumber))
                     saveAndRefresh()
                 } else {
@@ -515,7 +517,9 @@ class HomeFragment : Fragment() {
             .setPositiveButton(getString(R.string.btn_add)) { _, _ ->
                 val name = etName.text.toString().trim()
                 val number = etNumber.text.toString().trim()
-                if (name.isNotEmpty() && number.length > 3) {
+                if (ContactListPolicy.isTaken(contacts, number)) {
+                    Toast.makeText(requireContext(), R.string.contact_number_taken, Toast.LENGTH_LONG).show()
+                } else if (name.isNotEmpty() && number.length > 3) {
                     contacts.add(VipContact(name, number))
                     saveAndRefresh()
                 } else {

@@ -45,6 +45,7 @@
     <string name="no_phone_found">Nessun numero trovato per questo contatto</string>
     <string name="contact_list_search">Cerca nei contatti</string>
     <string name="contact_list_empty">Nessun contatto con un numero di telefono. Inserisci il numero manualmente.</string>
+    <string name="contact_number_taken">Questo numero è già tra i tuoi contatti VIP.</string>
     <string name="contact_invalid_input">Inserisci un nome e un numero di telefono di almeno 4 cifre.</string>
     <string name="contact_numbers_title">Seleziona i numeri di %1$s</string>
     <string name="contact_number_option">%1$s — %2$s</string>
