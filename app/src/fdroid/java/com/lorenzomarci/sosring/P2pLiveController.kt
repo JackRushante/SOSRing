@@ -442,7 +442,7 @@ object P2pLiveController {
     }
 
     private fun liveMapIntent(context: Context, sessionId: String, contactName: String): PendingIntent {
-        val intent = LiveMapActivity.intent(context, sessionId, contactName, true).apply {
+        val intent = LiveMapActivity.intent(context, sessionId, contactName, true, outPeerNumber.orEmpty()).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         return PendingIntent.getActivity(context, sessionId.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

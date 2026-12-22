@@ -293,7 +293,7 @@ private fun setupRecyclerView() {
             Toast.makeText(requireContext(), getString(R.string.live_track_no_session), Toast.LENGTH_SHORT).show()
             return
         }
-        startActivity(LiveMapActivity.intent(requireContext(), activeSession, contact.name, true))
+        startActivity(LiveMapActivity.intent(requireContext(), activeSession, contact.name, true, contact.number))
     }
 
     private fun setupListeners() {

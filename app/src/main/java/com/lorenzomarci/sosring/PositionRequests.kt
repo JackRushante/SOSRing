@@ -54,4 +54,5 @@ open class PositionRequestTracker {
 
 object PositionRequests : PositionRequestTracker() {
     @Volatile var visibleNumber: String? = null
+    @Volatile var visibleSession: String? = null
 }

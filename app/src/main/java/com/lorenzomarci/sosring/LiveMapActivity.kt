@@ -28,6 +28,7 @@ class LiveMapActivity : BaseActivity() {
     private var mapReady = false
     private var hadPoints = false
     private var sessionEnded = false
+    private var endReason: String? = null
     private var followEnabled = true
     private var hasCentered = false
     private var lastCenteredPointId: Long? = null
@@ -62,7 +63,7 @@ class LiveMapActivity : BaseActivity() {
             return
         }
 
-        if (isLive && number.isBlank()) number = Push.liveEngine()?.liveContactNumber.orEmpty()
+        endReason = savedInstanceState?.getString(STATE_END_REASON)
 
         binding.tvContactName.text = contactName
         setupMap(savedInstanceState)
@@ -130,12 +131,14 @@ class LiveMapActivity : BaseActivity() {
     }
 
     private fun showOnlyHere() {
-        PositionRequests.visibleNumber = if (isPositionMode) number else Push.liveEngine()?.liveContactNumber
+        PositionRequests.visibleNumber = number
+        PositionRequests.visibleSession = sessionId.ifBlank { null }
     }
 
     override fun onPause() {
         refreshHandler.removeCallbacks(refreshRunnable)
         PositionRequests.visibleNumber = null
+        PositionRequests.visibleSession = null
         trackMap?.onPause()
         super.onPause()
     }
@@ -157,6 +160,7 @@ class LiveMapActivity : BaseActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putString(STATE_END_REASON, endReason)
         trackMap?.let { map -> outState.putBundle(STATE_MAP, Bundle().also(map::onSaveInstanceState)) }
     }
 
@@ -244,12 +248,13 @@ class LiveMapActivity : BaseActivity() {
         isLive = false
         val points = database.getPointsForSession(sessionId)
         val state = LiveMapStateFactory.fromPoints(points, isLive = false, nowMs = nowMs, sessionEnded = true)
-        val reason = if (wasLive) Push.liveEngine()?.liveEndReason() else null
-        showStatus(reason ?: resolveStatusText(state), multiline = reason != null)
+        if (wasLive && endReason == null) endReason = Push.liveEngine()?.liveEndReason()
+        showStatus(endReason ?: resolveStatusText(state), multiline = endReason != null)
         renderStats(points, includeRecent = false)
         binding.liveActions.visibility = View.GONE
         binding.positionActions.visibility = visibleIf(wasLive && Push.opensPositionInApp && contact() != null)
-        if (points.isNotEmpty()) show(points)
+        val lastKnown = points.ifEmpty { shownPoints }.ifEmpty { listOfNotNull(lastPositions.get(number)?.toPoint(number)) }
+        show(lastKnown)
         refreshHandler.removeCallbacks(refreshRunnable)
     }
 
@@ -360,7 +365,7 @@ class LiveMapActivity : BaseActivity() {
 
     private fun openLiveMap(engine: PushEngine) {
         val session = engine.getLiveSessionId() ?: return
-        startActivity(intent(this, session, contactName, true))
+        startActivity(intent(this, session, contactName, true, number))
         finish()
     }
 
@@ -436,6 +441,7 @@ class LiveMapActivity : BaseActivity() {
         private const val EXTRA_NUMBER = "number"
         private const val EXTRA_REQUEST = "request"
         private const val STATE_MAP = "map"
+        private const val STATE_END_REASON = "end_reason"
         private const val MENU_GROUP = 1
         private const val NEVER_SENT_MS = 0L
         private const val REFRESH_MS = 2_000L
@@ -446,12 +452,14 @@ class LiveMapActivity : BaseActivity() {
             context: Context,
             sessionId: String,
             contactName: String,
-            isLive: Boolean
+            isLive: Boolean,
+            number: String
         ): Intent {
             return Intent(context, LiveMapActivity::class.java).apply {
                 putExtra(EXTRA_SESSION_ID, sessionId)
                 putExtra(EXTRA_CONTACT_NAME, contactName)
                 putExtra(EXTRA_IS_LIVE, isLive)
+                putExtra(EXTRA_NUMBER, number)
             }
         }
 
