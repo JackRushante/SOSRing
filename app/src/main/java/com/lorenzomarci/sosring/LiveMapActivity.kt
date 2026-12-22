@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.core.net.toUri
+import com.google.android.material.button.MaterialButton
 import com.lorenzomarci.sosring.databinding.ActivityLiveMapBinding
 
 class LiveMapActivity : BaseActivity() {
@@ -21,6 +22,7 @@ class LiveMapActivity : BaseActivity() {
     private lateinit var prefs: PrefsManager
     private lateinit var lastPositions: LastPositionStore
     private var trackMap: TrackMap? = null
+    private var intervalButtons: List<Pair<MaterialButton, Int>> = emptyList()
     private var sessionId = ""
     private var number = ""
     private var contactName = ""
@@ -110,15 +112,20 @@ class LiveMapActivity : BaseActivity() {
         binding.btnRefreshPosition.setOnClickListener { if (isPositionMode) requestPosition() else reopenPosition() }
         binding.btnFollow.setOnClickListener { follow() }
         binding.btnStopFollow.setOnClickListener { Push.liveEngine()?.stopLiveTracking(); refresh() }
-        val intervals = mapOf(
-            R.id.btnIntervalFast to LiveIntervalPolicy.FAST,
-            R.id.btnIntervalNormal to LiveIntervalPolicy.DEFAULT,
-            R.id.btnIntervalLight to LiveIntervalPolicy.LIGHT
-        )
+        intervalButtons = listOf(binding.btnIntervalFast, binding.btnIntervalNormal, binding.btnIntervalLight)
+            .zip(Push.liveEngine()?.liveIntervalOptions ?: LiveIntervalPolicy.OPTIONS)
+        intervalButtons.forEach { (button, seconds) -> button.text = getString(intervalLabel(button.id), seconds) }
         binding.intervalGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (isChecked) intervals[checkedId]?.let { Push.liveEngine()?.updateLiveInterval(it) }
+            val seconds = intervalButtons.firstOrNull { it.first.id == checkedId }?.second
+            if (isChecked && seconds != null) Push.liveEngine()?.updateLiveInterval(seconds)
         }
         binding.positionActions.visibility = visibleIf(isPositionMode)
+    }
+
+    private fun intervalLabel(buttonId: Int): Int = when (buttonId) {
+        R.id.btnIntervalFast -> R.string.live_interval_fast
+        R.id.btnIntervalLight -> R.string.live_interval_light
+        else -> R.string.live_interval_normal
     }
 
     override fun onStart() {
@@ -233,15 +240,11 @@ class LiveMapActivity : BaseActivity() {
     }
 
     private fun renderLiveActions(engine: PushEngine?) {
-        binding.liveActions.visibility = visibleIf(isLive && Push.opensPositionInApp)
+        binding.liveActions.visibility = visibleIf(isLive)
         val canChange = engine?.canChangeLiveInterval == true
         binding.intervalGroup.visibility = visibleIf(canChange)
         if (!canChange) return
-        val checked = when (engine?.liveIntervalSeconds) {
-            LiveIntervalPolicy.FAST -> R.id.btnIntervalFast
-            LiveIntervalPolicy.LIGHT -> R.id.btnIntervalLight
-            else -> R.id.btnIntervalNormal
-        }
+        val checked = intervalButtons.firstOrNull { it.second == engine?.liveIntervalSeconds }?.first?.id ?: return
         if (binding.intervalGroup.checkedButtonId != checked) binding.intervalGroup.check(checked)
     }
 
@@ -255,7 +258,7 @@ class LiveMapActivity : BaseActivity() {
         showStatus(endReason ?: resolveStatusText(state), multiline = endReason != null)
         renderStats(points, includeRecent = false)
         binding.liveActions.visibility = View.GONE
-        binding.positionActions.visibility = visibleIf(wasLive && Push.opensPositionInApp && contact() != null)
+        binding.positionActions.visibility = visibleIf(wasLive && contact() != null)
         val lastKnown = points.ifEmpty { shownPoints }.ifEmpty { listOfNotNull(lastPositions.get(number)?.toPoint(number)) }
         show(lastKnown)
         refreshHandler.removeCallbacks(refreshRunnable)
@@ -341,8 +344,7 @@ class LiveMapActivity : BaseActivity() {
         if (!canAsk(System.currentTimeMillis())) return
         val block = Push.locationBlock(this, contact)
         if (block != null || !Push.requestLocation(this, contact)) {
-            PositionRequests.start(number, NEVER_SENT_MS)
-            PositionRequests.failed(number, block ?: getString(R.string.location_service_not_running))
+            PositionRequests.notSent(number, block ?: getString(R.string.location_service_not_running))
         }
         setFollowEnabled(true)
         refresh()
@@ -356,12 +358,16 @@ class LiveMapActivity : BaseActivity() {
     private fun follow() {
         val contact = contact() ?: return
         val engine = Push.liveEngine()
+        if (engine?.liveContactNumber == number) {
+            openLiveMap(engine)
+            return
+        }
         if (engine == null) {
             val block = Push.locationBlock(this, contact) ?: getString(R.string.location_service_not_running)
             Toast.makeText(this, block, Toast.LENGTH_LONG).show()
             return
         }
-        if (engine.liveContactNumber == number) openLiveMap(engine) else LiveFollowDialog.show(this, contact) {
+        LiveFollowDialog.show(this, contact) {
             openLiveMap(engine)
         }
     }
@@ -446,7 +452,6 @@ class LiveMapActivity : BaseActivity() {
         private const val STATE_MAP = "map"
         private const val STATE_END_REASON = "end_reason"
         private const val MENU_GROUP = 1
-        private const val NEVER_SENT_MS = 0L
         private const val REFRESH_MS = 2_000L
         private const val POSITION_REFRESH_MS = 1_000L
         private val PROBLEM_STATES = setOf(LiveMapStatus.WAITING_FIRST, LiveMapStatus.STALLED)

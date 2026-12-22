@@ -7,7 +7,7 @@ import android.content.Intent
 class P2pLiveStopReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_STOP) {
-            P2pLiveController.stopIncoming(context.applicationContext, sendEnd = true)
+            P2pLiveController.stopIncoming(context.applicationContext, sendEnd = true, byPerson = true)
         }
     }
 

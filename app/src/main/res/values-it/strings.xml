@@ -397,10 +397,11 @@
     <string name="age_minutes">%1$d min fa</string>
     <string name="age_hours">%1$d h fa</string>
     <string name="age_days">%1$d g fa</string>
-    <string name="live_interval_fast">Rapido 3 s</string>
-    <string name="live_interval_normal">Normale 10 s</string>
-    <string name="live_interval_light">Leggero 30 s</string>
+    <string name="live_interval_fast">Rapido %1$d s</string>
+    <string name="live_interval_normal">Normale %1$d s</string>
+    <string name="live_interval_light">Leggero %1$d s</string>
     <string name="battery_level">Batteria %1$d%%</string>
     <string name="battery_charging">Batteria %1$d%% (in carica)</string>
     <string name="contact_status_menu">Stato del telefono</string>
+    <string name="map_settings_title">Mappa</string>
 </resources>

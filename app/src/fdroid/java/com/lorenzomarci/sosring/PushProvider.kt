@@ -8,7 +8,6 @@ import org.unifiedpush.android.connector.UnifiedPush
 object PushProvider {
 
     const val supportsLiveTracking: Boolean = true
-    const val opensPositionInApp: Boolean = false
     const val supportsServerConfig: Boolean = false
     const val supportsContactStatus: Boolean = false
 
@@ -55,7 +54,8 @@ object PushProvider {
         return when (P2pLocationReadiness.check(registered, peerPaired)) {
             P2pBlock.NONE -> {
                 // The asked phone silently ignores a second request inside its replay-guard window.
-                val waitMs = P2pPendingRequests.waitBeforeResendMs(contact.number)
+                val peerVersion = LastPositionStore(context).get(contact.number)?.version ?: 1
+                val waitMs = P2pSendClock.waitMs(contact.number, peerVersion, System.currentTimeMillis())
                 if (waitMs > 0) context.getString(R.string.p2p_request_wait, contact.name, (waitMs + 999) / 1000) else null
             }
             P2pBlock.NOT_REGISTERED -> context.getString(R.string.p2p_block_not_registered)

@@ -9,6 +9,7 @@ interface PushEngine {
     fun stopLiveTracking()
     fun getLiveSessionId(): String?
 
+    val liveIntervalOptions: List<Int> get() = LiveIntervalPolicy.OPTIONS
     val liveIntervalSeconds: Int get() = LiveIntervalPolicy.DEFAULT
     val canChangeLiveInterval: Boolean get() = false
     fun updateLiveInterval(seconds: Int): Boolean = false

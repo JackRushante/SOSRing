@@ -28,6 +28,10 @@ open class PositionRequestTracker {
 
     fun failed(number: String, message: String) = finish(number, PositionRequestPhase.FAILED, message)
 
+    fun notSent(number: String, message: String) {
+        requests[number] = PositionRequest(PositionRequestPhase.FAILED, message = message)
+    }
+
     fun current(number: String, nowMs: Long): PositionRequest {
         val request = requests[number] ?: return IDLE
         val expired = request.phase == PositionRequestPhase.WAITING && nowMs - request.sinceMs >= TIMEOUT_MS

@@ -15,6 +15,11 @@ object LiveFollowDialog {
             Toast.makeText(context, R.string.live_track_already_active, Toast.LENGTH_LONG).show()
             return
         }
+        val block = Push.locationBlock(context, contact)
+        if (block != null) {
+            Toast.makeText(context, block, Toast.LENGTH_LONG).show()
+            return
+        }
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_live_track_duration, null)
         val picker = view.findViewById<NumberPicker>(R.id.npDuration)
         picker.minValue = LiveTrackingUiPolicy.MIN_DURATION_MINUTES

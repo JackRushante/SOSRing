@@ -273,7 +273,7 @@ private fun setupRecyclerView() {
         }
         LiveFollowDialog.show(requireContext(), contact) {
             adapter.notifyDataSetChanged()
-            if (Push.opensPositionInApp) viewContactPath(contact)
+            viewContactPath(contact)
         }
     }
 
@@ -449,23 +449,15 @@ private fun setupRecyclerView() {
 
     private fun requestContactLocation(contact: VipContact) {
         val block = Push.locationBlock(requireContext(), contact)
-        if (block != null) {
+        val alreadyAsked =
+            PositionRequests.current(contact.number, System.currentTimeMillis()).phase != PositionRequestPhase.IDLE
+        if (block != null && !alreadyAsked) {
             Toast.makeText(requireContext(), block, Toast.LENGTH_LONG).show()
             return
         }
-        if (Push.opensPositionInApp) {
-            startActivity(
-                LiveMapActivity.positionIntent(requireContext(), contact.number, contact.name, requestNow = true)
-            )
-            return
-        }
-        if (Push.requestLocation(requireContext(), contact)) {
-            if (!Push.supportsServerConfig) {
-                Toast.makeText(requireContext(), getString(R.string.location_request_sent, contact.name), Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            Toast.makeText(requireContext(), getString(R.string.location_service_not_running), Toast.LENGTH_LONG).show()
-        }
+        startActivity(
+            LiveMapActivity.positionIntent(requireContext(), contact.number, contact.name, requestNow = block == null)
+        )
     }
 
     private fun locationShareBlockReason(): LocationShareBlockReason {

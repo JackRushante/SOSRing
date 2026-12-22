@@ -7,7 +7,6 @@ object Push {
     const val ACTION_CONTACTS_UPDATED = "com.lorenzomarci.sosring.CONTACTS_UPDATED"
 
     val supportsLiveTracking: Boolean get() = PushProvider.supportsLiveTracking
-    val opensPositionInApp: Boolean get() = PushProvider.opensPositionInApp
     val supportsServerConfig: Boolean get() = PushProvider.supportsServerConfig
 
     val supportsContactStatus: Boolean get() = PushProvider.supportsContactStatus

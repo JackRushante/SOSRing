@@ -5,15 +5,14 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
-import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import java.net.URLEncoder
 
 object P2pMessaging {
 
@@ -28,24 +27,48 @@ object P2pMessaging {
     private const val NOTICE_PREFS = "sosring_p2p_notices"
     private const val NOTICE_INTERVAL_MS = 60L * 60L * 1000L
 
-    fun requestLocation(context: Context, peer: Peer, label: String) {
+    private val handler = Handler(Looper.getMainLooper())
+
+    fun requestLocation(context: Context, peer: Peer, contact: VipContact) {
         val appContext = context.applicationContext
-        P2pPendingRequests.track(peer.number) {
-            notify(appContext, appContext.getString(R.string.p2p_no_answer, label), null)
-            Log.w(TAG, "no answer to position request from ${peer.number}")
-        }
+        val label = contact.name.ifBlank { contact.number }
+        val startedAtMs = System.currentTimeMillis()
+        PositionRequests.start(contact.number, startedAtMs)
+        P2pSendClock.mark(contact.number, startedAtMs)
+        handler.postDelayed({
+            if (PositionRequests.isUnanswered(contact.number, startedAtMs)) {
+                Log.w(TAG, "no answer to position request from ${peer.number}")
+                failRequest(appContext, contact, appContext.getString(R.string.p2p_no_answer, label))
+            }
+        }, PositionRequestTracker.TIMEOUT_MS)
         sendTo(
             peer,
             P2pMessageFactory.locRequest(),
             attempts = ControlRetryPolicy.MAX_ATTEMPTS,
             ttlSeconds = WebPushSender.CONTROL_TTL_SECONDS,
             onFailure = { failure ->
-                P2pPendingRequests.forget(peer.number)
-                notify(appContext, deliveryFailureText(appContext, failure, label), null)
+                P2pSendClock.forget(contact.number)
+                val text = deliveryFailureText(appContext, failure, label)
+                PositionRequests.notSent(contact.number, text)
+                notifyAbout(appContext, contact, text)
             }
         )
         Log.i(TAG, "position request sent to ${peer.number}")
     }
+
+    private fun failRequest(context: Context, contact: VipContact, text: String) {
+        PositionRequests.failed(contact.number, text)
+        notifyAbout(context, contact, text)
+    }
+
+    private fun notifyAbout(context: Context, contact: VipContact, text: String) {
+        if (PositionRequests.visibleNumber == contact.number) return
+        notify(context, text, LiveMapActivity.positionPendingIntent(context, contact))
+    }
+
+    fun contactOf(context: Context, peer: Peer): VipContact =
+        PrefsManager(context).getContacts().firstOrNull { PhoneUtils.matches(peer.number, it.number) }
+            ?: VipContact(name = peer.number, number = peer.number)
 
     fun handleIncoming(context: Context, envelope: ByteArray) {
         if (envelope.size > MAX_ENVELOPE_BYTES) {
@@ -66,12 +89,12 @@ object P2pMessaging {
             return
         }
         val type = P2pMessageFactory.type(opened.payload)
-        val enforceRateLimit = (type == P2pMessageFactory.TYPE_LOC_REQUEST || type == P2pMessageFactory.TYPE_LIVE_START)
         val verdict = P2pReplayGuard(context).check(
             senderIdPubB64 = WebPushCrypto.b64enc(opened.senderIdPub),
+            type = type.orEmpty(),
             ts = P2pMessageFactory.timestamp(opened.payload),
             now = System.currentTimeMillis(),
-            enforceRateLimit = enforceRateLimit
+            minIntervalMs = P2pRequestPolicy.minIntervalMs(type, P2pMessageFactory.version(opened.payload))
         )
         if (verdict != FreshnessVerdict.ACCEPT) {
             Log.w(TAG, "Message rejected from ${sender.number} (freshness: $verdict)")
@@ -81,11 +104,12 @@ object P2pMessaging {
             return
         }
         when (type) {
-            P2pMessageFactory.TYPE_LOC_REQUEST -> respondWithLocation(context, sender)
+            P2pMessageFactory.TYPE_LOC_REQUEST -> respondWithLocation(context, sender, P2pMessageFactory.version(opened.payload))
             P2pMessageFactory.TYPE_LOC_RESPONSE -> showLocation(context, sender, opened.payload)
             P2pMessageFactory.TYPE_LOC_ERROR -> showLocationError(context, sender, opened.payload)
             P2pMessageFactory.TYPE_LIVE_START -> respondWithLiveStart(context, sender, opened.payload)
             P2pMessageFactory.TYPE_LIVE_POINT -> handleLivePoint(context, sender, opened.payload)
+            P2pMessageFactory.TYPE_LIVE_UPDATE -> handleLiveUpdate(context, sender, opened.payload)
             P2pMessageFactory.TYPE_LIVE_STOP -> handleLiveStop(context, sender, opened.payload)
             P2pMessageFactory.TYPE_ENDPOINT_UPDATE -> handleEndpointUpdate(context, opened.senderIdPub, sender, opened.payload)
             else -> Log.w(TAG, "Unknown P2P message type")
@@ -122,7 +146,7 @@ object P2pMessaging {
         Log.i(TAG, "endpoint update from ${sender.number}: $changed pairing(s) updated")
     }
 
-    private fun respondWithLocation(context: Context, requester: Peer) {
+    private fun respondWithLocation(context: Context, requester: Peer, requesterVersion: Int) {
         val prefs = PrefsManager(context)
         val contact = prefs.getContacts()
             .firstOrNull { PhoneUtils.matches(requester.number, it.number) }
@@ -148,11 +172,13 @@ object P2pMessaging {
         val locationServicePromoted = CallMonitorService.getInstance()?.also {
             it.setLocationForegroundType(true)
         } != null
-        LocationHelper(context).requestSingleFix(object : LocationHelper.Callback {
+        val helper = LocationHelper(context)
+        helper.quickAnswer(requesterVersion, System.currentTimeMillis())?.let { recent ->
+            sendTo(requester, P2pMessageFactory.locResponse(recent.toKnownPosition(precise = false)))
+        }
+        helper.requestSingleFix(object : LocationHelper.Callback {
             override fun onLocationReady(location: Location) {
-                val payload = P2pMessageFactory.locResponse(
-                    location.latitude, location.longitude, location.accuracy.toDouble()
-                )
+                val payload = P2pMessageFactory.locResponse(location.toKnownPosition())
                 sendTo(
                     requester,
                     payload,
@@ -177,7 +203,7 @@ object P2pMessaging {
                 replyUnavailable(context, requester, label, reason)
                 demoteLocationForeground(locationServicePromoted)
             }
-        })
+        }, P2pRequestPolicy.finalFixMaxAgeMs(requesterVersion))
     }
 
     /**
@@ -232,15 +258,14 @@ object P2pMessaging {
     private fun showLocationError(context: Context, sender: Peer, payload: ByteArray) {
         val code = P2pMessageFactory.parseLocError(payload) ?: return
         val reason = LocationUnavailableReason.fromCode(code) ?: LocationUnavailableReason.NO_FIX
-        val label = labelFor(context, sender)
-        val text = LocationUnavailableAlert.requesterText(context, reason, label)
+        val contact = contactOf(context, sender)
+        val text = LocationUnavailableAlert.requesterText(context, reason, contact.name.ifBlank { contact.number })
         val sessionId = P2pMessageFactory.parseLocErrorSession(payload)
         if (sessionId != null) {
             P2pLiveController.onErrorReceived(context, sender.number, sessionId, text)
         } else {
-            P2pPendingRequests.resolve(sender.number)
+            failRequest(context, contact, text)
         }
-        notify(context, text, null)
         Log.w(TAG, "position unavailable from ${sender.number}: ${reason.code}")
     }
 
@@ -278,37 +303,38 @@ object P2pMessaging {
 
     private fun handleLivePoint(context: Context, sender: Peer, payload: ByteArray) {
         val point = P2pMessageFactory.parseLivePoint(payload) ?: return
-        P2pLiveController.onPointReceived(context, sender.number, point.sessionId, point.lat, point.lon, point.accuracy)
+        P2pLiveController.onPointReceived(context, sender.number, point.sessionId, point.position)
+    }
+
+    private fun handleLiveUpdate(context: Context, sender: Peer, payload: ByteArray) {
+        val update = P2pMessageFactory.parseLiveUpdate(payload) ?: return
+        P2pLiveController.onIntervalRequested(context, sender.number, update.sessionId, update.intervalSec)
     }
 
     private fun handleLiveStop(context: Context, sender: Peer, payload: ByteArray) {
         val stop = P2pMessageFactory.parseLiveStop(payload) ?: return
-        P2pLiveController.onEndReceived(context, sender.number, stop.sessionId)
+        P2pLiveController.onEndReceived(context, sender.number, stop.sessionId, stop.byPerson)
     }
 
     private fun showLocation(context: Context, sender: Peer, payload: ByteArray) {
-        val loc = P2pMessageFactory.parseLocResponse(payload) ?: return
-        P2pPendingRequests.resolve(sender.number)
-        val label = URLEncoder.encode(sender.number, "UTF-8")
-        val geoUri = Uri.parse("geo:${loc.lat},${loc.lon}?q=${loc.lat},${loc.lon}($label)")
-        val mapIntent = Intent(Intent.ACTION_VIEW, geoUri).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-        val pending = PendingIntent.getActivity(
-            context, sender.number.hashCode(), mapIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val text = if (loc.accuracy > 0.0) {
-            context.getString(R.string.location_received, sender.number, loc.accuracy.toInt())
-        } else {
-            context.getString(R.string.p2p_location_received_no_acc, sender.number)
+        val now = System.currentTimeMillis()
+        val position = P2pMessageFactory.parseLocResponse(payload, now) ?: return
+        val contact = contactOf(context, sender)
+        val name = contact.name.ifBlank { contact.number }
+        val lastPositions = LastPositionStore(context)
+        if (FixOrderPolicy.isNewer(lastPositions.get(contact.number)?.fixAtMs, position.fixAtMs)) {
+            lastPositions.save(contact.number, position)
         }
-        notify(context, text, pending)
-        Log.i(TAG, "position response shown from ${sender.number}")
+        PositionRequests.received(contact.number, isFinal = position.precise)
+        val text = when {
+            !position.precise ->
+                context.getString(R.string.location_received_recent, name, ((now - position.fixAtMs) / 60_000L).toInt())
+            position.accuracy > 0f -> context.getString(R.string.location_received, name, position.accuracy.toInt())
+            else -> context.getString(R.string.p2p_location_received_no_acc, name)
+        }
+        notifyAbout(context, contact, text)
+        Log.i(TAG, "position response received from ${sender.number}")
     }
-
-    private fun labelFor(context: Context, peer: Peer): String =
-        PrefsManager(context).getContacts()
-            .firstOrNull { PhoneUtils.matches(peer.number, it.number) }
-            ?.name?.ifBlank { null } ?: peer.number
 
     /** What the requester reads when the push server of [label] refused or could not be reached. */
     fun deliveryFailureText(context: Context, failure: PushFailure, label: String): String = context.getString(

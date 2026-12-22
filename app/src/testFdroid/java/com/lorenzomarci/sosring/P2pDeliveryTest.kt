@@ -38,16 +38,37 @@ class P2pDeliveryTest {
 
     @Test
     fun resendIsHeldBackInsideTheReplayGuardInterval() {
-        assertEquals(0L, P2pRequestPolicy.waitBeforeResendMs(null, 1_000L))
-        assertEquals(20_000L, P2pRequestPolicy.waitBeforeResendMs(0L, 10_000L))
-        assertEquals(0L, P2pRequestPolicy.waitBeforeResendMs(0L, 30_000L))
-        assertEquals(0L, P2pRequestPolicy.waitBeforeResendMs(50_000L, 10_000L))
+        assertEquals(0L, P2pRequestPolicy.waitBeforeResendMs(null, 1, 1_000L))
+        assertEquals(21_000L, P2pRequestPolicy.waitBeforeResendMs(0L, 1, 10_000L))
+        assertEquals(0L, P2pRequestPolicy.waitBeforeResendMs(0L, 1, 31_000L))
+        assertEquals(4_000L, P2pRequestPolicy.waitBeforeResendMs(0L, 2, 6_000L))
+        assertEquals(0L, P2pRequestPolicy.waitBeforeResendMs(50_000L, 1, 10_000L))
+    }
+
+    @Test
+    fun askedPhoneKeepsTheOldLimitOnlyForOldVersions() {
+        val request = P2pMessageFactory.TYPE_LOC_REQUEST
+        val start = P2pMessageFactory.TYPE_LIVE_START
+        assertEquals(30_000L, P2pRequestPolicy.minIntervalMs(request, 1))
+        assertEquals(30_000L, P2pRequestPolicy.minIntervalMs(start, 1))
+        assertEquals(9_000L, P2pRequestPolicy.minIntervalMs(request, 2))
+        assertEquals(0L, P2pRequestPolicy.minIntervalMs(start, 2))
+        assertEquals(0L, P2pRequestPolicy.minIntervalMs(P2pMessageFactory.TYPE_LIVE_POINT, 1))
+    }
+
+    @Test
+    fun quickAnswerGoesOutOnlyWhenItAddsSomething() {
+        assertTrue(P2pRequestPolicy.quickAnswerHelps(2, 4 * 60_000L, isAccurate = true))
+        assertTrue(P2pRequestPolicy.quickAnswerHelps(2, 5_000L, isAccurate = false))
+        assertFalse(P2pRequestPolicy.quickAnswerHelps(2, 5_000L, isAccurate = true))
+        assertFalse(P2pRequestPolicy.quickAnswerHelps(2, 11 * 60_000L, isAccurate = true))
+        assertFalse(P2pRequestPolicy.quickAnswerHelps(1, 60_000L, isAccurate = true))
     }
 
     @Test
     fun requesterWaitsLongerThanTheFixTimeoutPlusRetries() {
         val retries = ControlRetryPolicy.DELAYS_MS.sum()
-        assertTrue(P2pRequestPolicy.ANSWER_TIMEOUT_MS > 30_000L + 2 * retries)
+        assertTrue(PositionRequestTracker.TIMEOUT_MS > 30_000L + 2 * retries)
     }
 
     @Test

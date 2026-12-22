@@ -21,8 +21,8 @@ object P2pLiveController {
     private const val LIVE_NOTIFICATION_ID = 8
     private const val OUTGOING_NOTIFICATION_ID = 9
     private const val STALL_NOTIFICATION_ID = 10
-    private const val LIVE_INTERVAL_SEC = 10
-    private const val LIVE_INTERVAL_MS = LIVE_INTERVAL_SEC * 1000L
+    val INTERVAL_OPTIONS =
+        listOf(P2pMessageFactory.MIN_LIVE_INTERVAL_SEC, LiveIntervalPolicy.DEFAULT, LiveIntervalPolicy.LIGHT)
 
     private val outHandler = Handler(Looper.getMainLooper())
     private val inHandler = Handler(Looper.getMainLooper())
@@ -39,12 +39,20 @@ object P2pLiveController {
     private var lastPointAtMs = 0L
     private var outStaleNotified = false
     private var outProblem: String? = null
+    private var outLastFixMs: Long? = null
+    private var outPeerVersion = 1
+
+    @Volatile var outgoingIntervalSec = LiveIntervalPolicy.DEFAULT
+        private set
+
+    @Volatile var outgoingEndReason: String? = null
+        private set
 
     private var inSessionId: String? = null
     private var inRequesterNumber: String? = null
     private var inStartedAtMs: Long = 0L
     private var inDeadlineMs = 0L
-    private var inIntervalMs = LIVE_INTERVAL_MS
+    private var inIntervalMs = LiveIntervalPolicy.DEFAULT * 1000L
     private var lastFixAtMs = 0L
     private var inStaleNotified = false
     private var inFirstFixSent = false
@@ -58,6 +66,8 @@ object P2pLiveController {
     fun outgoingSessionId(): String? = outSessionId
     fun hasActiveIncomingSession(): Boolean = inSessionId != null
     fun outgoingProblem(): String? = if (outSessionId != null) outProblem else null
+    val canChangeOutgoingInterval: Boolean
+        get() = outSessionId != null && outPeerVersion >= PositionPayload.VERSION
 
     fun startOutgoing(context: Context, contact: VipContact, durationMinutes: Int): Boolean {
         if (outSessionId != null) return false
@@ -72,10 +82,15 @@ object P2pLiveController {
         lastPointAtMs = 0L
         outStaleNotified = false
         outProblem = null
+        outLastFixMs = null
+        outPeerVersion = LastPositionStore(context).get(contact.number)?.version ?: 1
+        outgoingIntervalSec = LiveIntervalPolicy.DEFAULT
+        outgoingEndReason = null
+        P2pSendClock.mark(contact.number, outStartedAtMs)
         val appContext = context.applicationContext
         P2pMessaging.sendTo(
             peer,
-            P2pMessageFactory.liveStart(sessionId, durationMinutes, LIVE_INTERVAL_SEC),
+            P2pMessageFactory.liveStart(sessionId, durationMinutes, outgoingIntervalSec),
             attempts = ControlRetryPolicy.MAX_ATTEMPTS,
             ttlSeconds = WebPushSender.CONTROL_TTL_SECONDS,
             onFailure = { failure ->
@@ -106,6 +121,31 @@ object P2pLiveController {
         return true
     }
 
+    fun changeOutgoingInterval(context: Context, seconds: Int): Boolean {
+        val sessionId = outSessionId ?: return false
+        val peer = outPeerNumber?.let { PeerStore(context).get(it) } ?: return false
+        if (!canChangeOutgoingInterval || seconds !in INTERVAL_OPTIONS) return false
+        if (seconds == outgoingIntervalSec) return true
+        outgoingIntervalSec = seconds
+        sendControl(peer, P2pMessageFactory.liveUpdate(sessionId, seconds))
+        return true
+    }
+
+    fun onIntervalRequested(context: Context, senderNumber: String, sessionId: String, seconds: Int) {
+        val appContext = context.applicationContext
+        inHandler.post {
+            val callback = inCallback
+            val fromRequester = PhoneUtils.matches(senderNumber, inRequesterNumber ?: "")
+            val remainingMs = inDeadlineMs - System.currentTimeMillis()
+            if (callback == null || inSessionId != sessionId || !fromRequester || remainingMs <= 0) return@post
+            if (seconds * 1000L == inIntervalMs) return@post
+            inIntervalMs = seconds * 1000L
+            locationHelper?.stopLiveTracking()
+            locationHelper?.startLiveTracking(callback, intervalMillis = inIntervalMs, maxDurationMillis = remainingMs)
+            Log.i(TAG, "live interval changed to ${seconds}s")
+        }
+    }
+
     fun stopOutgoing(context: Context, sendEnd: Boolean) {
         val sessionId = outSessionId ?: return
         val peerNumber = outPeerNumber
@@ -127,7 +167,7 @@ object P2pLiveController {
         Log.i(TAG, "outgoing live stopped session=$sessionId")
     }
 
-    fun onPointReceived(context: Context, senderNumber: String, sessionId: String, lat: Double, lon: Double, accuracy: Double) {
+    fun onPointReceived(context: Context, senderNumber: String, sessionId: String, position: KnownPosition) {
         if (outSessionId != sessionId) {
             Log.w(TAG, "live point for inactive session, ignoring")
             return
@@ -137,7 +177,14 @@ object P2pLiveController {
             Log.w(TAG, "live point for session=$sessionId from unexpected sender, ignoring")
             return
         }
-        SosRingDatabase.getInstance(context).insertPoint(senderNumber, sessionId, lat, lon, accuracy.toFloat(), System.currentTimeMillis())
+        outPeerVersion = position.version
+        if (FixOrderPolicy.isNewer(outLastFixMs, position.fixAtMs)) {
+            outLastFixMs = position.fixAtMs
+            LastPositionStore(context).save(peerNumber, position)
+            SosRingDatabase.getInstance(context).insertPoint(
+                peerNumber, sessionId, position.lat, position.lon, position.accuracy, position.fixAtMs
+            )
+        }
         outFirstPointReceived = true
         lastPointAtMs = System.currentTimeMillis()
         outStaleNotified = false
@@ -158,16 +205,24 @@ object P2pLiveController {
     private fun reportOutgoingProblem(appContext: Context, sessionId: String, text: String) {
         if (outSessionId != sessionId) return
         outProblem = text
-        notify(appContext, text, liveMapIntent(appContext, sessionId, outPeerName ?: ""), ongoing = false, notificationId = OUTGOING_NOTIFICATION_ID)
+        if (PositionRequests.visibleSession != sessionId) {
+            notify(appContext, text, liveMapIntent(appContext, sessionId, outPeerName ?: ""), ongoing = false, notificationId = OUTGOING_NOTIFICATION_ID)
+        }
         LocalBroadcastManager.getInstance(appContext).sendBroadcast(Intent(Push.ACTION_CONTACTS_UPDATED))
         Log.w(TAG, "outgoing live session=$sessionId problem reported")
     }
 
-    fun onEndReceived(context: Context, senderNumber: String, sessionId: String) {
+    fun onEndReceived(context: Context, senderNumber: String, sessionId: String, byPerson: Boolean) {
         if (outSessionId == sessionId) {
             val peerNumber = outPeerNumber
             if (peerNumber != null && PhoneUtils.matches(senderNumber, peerNumber)) {
+                val reason = if (byPerson) context.getString(R.string.live_stopped_by_person, outPeerName ?: "?") else null
+                outgoingEndReason = reason
+                val onScreen = PositionRequests.visibleSession == sessionId
                 stopOutgoing(context, sendEnd = false)
+                if (reason != null && !onScreen) {
+                    notify(context, reason, openAppIntent(context), ongoing = false, notificationId = OUTGOING_NOTIFICATION_ID)
+                }
             } else {
                 Log.w(TAG, "live end for session=$sessionId from unexpected sender, ignoring")
             }
@@ -246,7 +301,7 @@ object P2pLiveController {
                 }
                 P2pMessaging.sendTo(
                     requester,
-                    P2pMessageFactory.livePoint(active, location.latitude, location.longitude, location.accuracy.toDouble()),
+                    P2pMessageFactory.livePoint(active, location.toKnownPosition()),
                     onFailure = { failure -> inHandler.post { onLivePointUndelivered(appContext, active, failure) } }
                 )
             }
@@ -290,7 +345,7 @@ object P2pLiveController {
         }
     }
 
-    fun stopIncoming(context: Context, sendEnd: Boolean) {
+    fun stopIncoming(context: Context, sendEnd: Boolean, byPerson: Boolean = false) {
         val sessionId = inSessionId ?: return
         val requesterNumber = inRequesterNumber
         val startedAtMs = inStartedAtMs
@@ -299,7 +354,7 @@ object P2pLiveController {
         CallMonitorService.getInstance()?.setLocationForegroundType(false)
         inHandler.removeCallbacksAndMessages(null)
         if (sendEnd && requesterNumber != null) {
-            PeerStore(context).get(requesterNumber)?.let { sendControl(it, P2pMessageFactory.liveStop(sessionId)) }
+            PeerStore(context).get(requesterNumber)?.let { sendControl(it, P2pMessageFactory.liveStop(sessionId, byPerson)) }
         }
         if (requesterNumber != null) {
             LiveConsentUsageStore(context).addUsage(requesterNumber, System.currentTimeMillis() - startedAtMs, startedAtMs)
@@ -371,7 +426,9 @@ object P2pLiveController {
             stopOutgoing(appContext, sendEnd = true)
             return
         }
-        if (!outStaleNotified && outFirstPointReceived && LiveSessionPolicy.isStale(lastPointAtMs, LIVE_INTERVAL_MS, now)) {
+        if (!outStaleNotified && outFirstPointReceived && PositionRequests.visibleSession != outSessionId &&
+            LiveSessionPolicy.isStale(lastPointAtMs, outgoingIntervalSec * 1000L, now)
+        ) {
             outStaleNotified = true
             val staleSec = (now - lastPointAtMs) / 1000
             notify(

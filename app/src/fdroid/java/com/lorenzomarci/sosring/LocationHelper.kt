@@ -130,7 +130,7 @@ class LocationHelper(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    fun requestSingleFix(cb: Callback) {
+    fun requestSingleFix(cb: Callback, lastKnownMaxAgeMs: Long = LocationFreshness.MAX_AGE_MS) {
         if (isRequesting) return
         if (!hasForegroundLocationPermission()) {
             cb.onLocationFailed()
@@ -141,7 +141,7 @@ class LocationHelper(private val context: Context) {
         bestLocation = null
         isRequesting = true
 
-        val lastKnown = getLastKnownLocation()
+        val lastKnown = getLastKnownLocation(lastKnownMaxAgeMs)
         if (lastKnown != null) {
             handleFix(lastKnown, "LastKnown")
             if (!isRequesting) return
@@ -175,6 +175,11 @@ class LocationHelper(private val context: Context) {
 
         handler.postDelayed(timeoutRunnable, TIMEOUT_MS)
     }
+
+    fun quickAnswer(requesterVersion: Int, nowMs: Long): Location? =
+        getLastKnownLocation(RequestRatePolicy.QUICK_ANSWER_MAX_AGE_MS)?.takeIf {
+            P2pRequestPolicy.quickAnswerHelps(requesterVersion, nowMs - it.time, it.accuracy <= ACCURACY_THRESHOLD)
+        }
 
     @SuppressLint("MissingPermission")
     private fun getLastKnownLocation(maxAgeMs: Long = LocationFreshness.MAX_AGE_MS): Location? {

@@ -13,8 +13,7 @@ class P2pPushEngine(private val appContext: Context) : PushEngine {
             Log.w(TAG, "No paired peer for requested contact")
             return
         }
-        val label = contact.name.ifBlank { contact.number }
-        Thread { P2pMessaging.requestLocation(appContext, peer, label) }.start()
+        Thread { P2pMessaging.requestLocation(appContext, peer, contact) }.start()
     }
 
     override fun runDiscovery() {}
@@ -27,6 +26,16 @@ class P2pPushEngine(private val appContext: Context) : PushEngine {
     override fun getLiveSessionId(): String? = P2pLiveController.outgoingSessionId()
 
     override fun liveProblem(): String? = P2pLiveController.outgoingProblem()
+
+    override fun liveEndReason(): String? = P2pLiveController.outgoingEndReason
+
+    override val liveIntervalOptions: List<Int> get() = P2pLiveController.INTERVAL_OPTIONS
+
+    override val liveIntervalSeconds: Int get() = P2pLiveController.outgoingIntervalSec
+
+    override val canChangeLiveInterval: Boolean get() = P2pLiveController.canChangeOutgoingInterval
+
+    override fun updateLiveInterval(seconds: Int): Boolean = P2pLiveController.changeOutgoingInterval(appContext, seconds)
 
     override fun heartbeat(nowMs: Long) = P2pLiveController.heartbeat(appContext, nowMs)
 

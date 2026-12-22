@@ -16,7 +16,7 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = 0L,
                 lastHonoredTs = 0L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
     }
@@ -30,7 +30,7 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = 0L,
                 lastHonoredTs = 0L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
     }
@@ -44,7 +44,7 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = 0L,
                 lastHonoredTs = 0L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
     }
@@ -58,7 +58,7 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = 0L,
                 lastHonoredTs = 0L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
     }
@@ -72,7 +72,7 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = 0L,
                 lastHonoredTs = 0L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
     }
@@ -86,7 +86,7 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = now,
                 lastHonoredTs = 0L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
     }
@@ -100,7 +100,7 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = now,
                 lastHonoredTs = 0L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
     }
@@ -113,8 +113,8 @@ class P2pReplayGuardTest {
                 ts = now + 1L,
                 now = now,
                 lastSeenTs = now - 100L,
-                lastHonoredTs = now - (P2pFreshness.MIN_REQUEST_INTERVAL_MS - 1L),
-                enforceRateLimit = true
+                lastHonoredTs = now - (INTERVAL_MS - 1L),
+                minIntervalMs = INTERVAL_MS
             )
         )
     }
@@ -127,8 +127,8 @@ class P2pReplayGuardTest {
                 ts = now + 1L,
                 now = now,
                 lastSeenTs = now - 100L,
-                lastHonoredTs = now - P2pFreshness.MIN_REQUEST_INTERVAL_MS,
-                enforceRateLimit = true
+                lastHonoredTs = now - INTERVAL_MS,
+                minIntervalMs = INTERVAL_MS
             )
         )
     }
@@ -142,8 +142,20 @@ class P2pReplayGuardTest {
                 now = now,
                 lastSeenTs = now - 100L,
                 lastHonoredTs = now - 1L,
-                enforceRateLimit = false
+                minIntervalMs = 0L
             )
         )
+    }
+
+    @Test
+    fun clockSetBackDoesNotBlockRequestsForever() {
+        assertEquals(
+            FreshnessVerdict.ACCEPT,
+            P2pFreshness.evaluate(now, now, 0L, now + 3_600_000L, INTERVAL_MS)
+        )
+    }
+
+    private companion object {
+        const val INTERVAL_MS = 30_000L
     }
 }
