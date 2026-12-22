@@ -400,4 +400,7 @@
     <string name="live_interval_fast">Rapido 3 s</string>
     <string name="live_interval_normal">Normale 10 s</string>
     <string name="live_interval_light">Leggero 30 s</string>
+    <string name="battery_level">Batteria %1$d%%</string>
+    <string name="battery_charging">Batteria %1$d%% (in carica)</string>
+    <string name="contact_status_menu">Stato del telefono</string>
 </resources>

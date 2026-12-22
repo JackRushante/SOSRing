@@ -18,6 +18,7 @@ class VipNumbersAdapter(
     private val onViewPath: ((VipContact) -> Unit)? = null,
     private val onMessageAlertTap: ((VipContact, MessageApp) -> Unit)? = null,
     private val onCallMode: ((VipContact) -> Unit)? = null,
+    private val onStatus: ((VipContact) -> Unit)? = null,
     private val liveTrackingNumber: () -> String? = { null }
 ) : ListAdapter<VipContact, VipNumbersAdapter.ViewHolder>(DiffCallback) {
 
@@ -62,6 +63,8 @@ class VipNumbersAdapter(
         private fun showMoreMenu(anchor: View, position: Int, contact: VipContact) {
             val menu = PopupMenu(anchor.context, anchor)
             menu.menuInflater.inflate(R.menu.vip_row_menu, menu.menu)
+            menu.menu.findItem(R.id.action_contact_status)?.isVisible =
+                Push.supportsContactStatus && contact.locationEnabled && onStatus != null
             menu.menu.findItem(R.id.action_message_alerts)?.isVisible =
                 VipMessageAlerts.supported && onMessageAlertTap != null
             val appItems = mapOf(
@@ -75,6 +78,7 @@ class VipNumbersAdapter(
             menu.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     R.id.action_edit -> { onEdit(position, contact); true }
+                    R.id.action_contact_status -> { onStatus?.invoke(contact); true }
                     R.id.action_call_mode -> { onCallMode?.invoke(contact); true }
                     R.id.action_whatsapp_alert -> { onMessageAlertTap?.invoke(contact, MessageApp.WHATSAPP); true }
                     R.id.action_google_messages_alert -> {

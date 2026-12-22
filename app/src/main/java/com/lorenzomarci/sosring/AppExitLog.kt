@@ -38,6 +38,16 @@ object AppExitLog {
         else -> ExitCause.OTHER
     }
 
+    fun labelOf(cause: ExitCause): Int = when (cause) {
+        ExitCause.SYSTEM_MEMORY -> R.string.app_exit_memory
+        ExitCause.CRASH -> R.string.app_exit_crash
+        ExitCause.NOT_RESPONDING -> R.string.app_exit_not_responding
+        ExitCause.STOPPED_BY_USER -> R.string.app_exit_user
+        ExitCause.STOPPED_BY_SYSTEM -> R.string.app_exit_system
+        ExitCause.UPDATED -> R.string.app_exit_updated
+        ExitCause.OTHER -> R.string.app_exit_other
+    }
+
     fun recent(context: Context, limit: Int): List<AppExit> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return emptyList()
         val manager = context.getSystemService(ActivityManager::class.java)

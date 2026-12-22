@@ -10,6 +10,8 @@ object Push {
     val opensPositionInApp: Boolean get() = PushProvider.opensPositionInApp
     val supportsServerConfig: Boolean get() = PushProvider.supportsServerConfig
 
+    val supportsContactStatus: Boolean get() = PushProvider.supportsContactStatus
+
     fun canStart(context: Context): Boolean = PushProvider.canStart(context)
     fun start(context: Context) = PushProvider.start(context)
     fun engine(): PushEngine? = PushProvider.engine()
@@ -25,6 +27,7 @@ object Push {
     fun liveEngine(): PushEngine? = PushProvider.liveEngine()
     fun verifySetup(context: Context): PushSetupStatus = PushProvider.verifySetup(context)
     fun locationBlock(context: Context, contact: VipContact): String? = PushProvider.locationBlock(context, contact)
+    fun showContactStatus(activity: Activity, contact: VipContact) = PushProvider.showContactStatus(activity, contact)
     fun ensureRegistered(activity: Activity) = PushProvider.ensureRegistered(activity)
 
     fun requestLocation(context: Context, contact: VipContact): Boolean =

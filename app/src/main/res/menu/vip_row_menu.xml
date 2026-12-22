@@ -2,6 +2,9 @@
     <item
         android:id="@+id/action_edit"
         android:title="@string/menu_edit" />
+    <item
+        android:id="@+id/action_contact_status"
+        android:title="@string/contact_status_menu" />
     <item android:id="@+id/action_call_mode" android:title="@string/call_mode_title" />
     <item
         android:id="@+id/action_message_alerts"

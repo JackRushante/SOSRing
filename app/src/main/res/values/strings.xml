@@ -401,4 +401,7 @@
     <string name="live_interval_fast">Fast 3 s</string>
     <string name="live_interval_normal">Normal 10 s</string>
     <string name="live_interval_light">Light 30 s</string>
+    <string name="battery_level">Battery %1$d%%</string>
+    <string name="battery_charging">Battery %1$d%% (charging)</string>
+    <string name="contact_status_menu">Phone status</string>
 </resources>

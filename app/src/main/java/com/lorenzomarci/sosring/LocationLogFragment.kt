@@ -72,7 +72,7 @@ class LocationLogFragment : Fragment() {
         if (closures.isEmpty()) return
         addClosureRow(getString(R.string.app_exit_title), 24, bold = true)
         closures.forEach { exit ->
-            addClosureRow("${getString(closureText(exit.cause))}\n     ${dateFormat.format(java.util.Date(exit.timestamp))}", 8)
+            addClosureRow("${getString(AppExitLog.labelOf(exit.cause))}\n     ${dateFormat.format(java.util.Date(exit.timestamp))}", 8)
         }
     }
 
@@ -83,16 +83,6 @@ class LocationLogFragment : Fragment() {
             if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, topPadding, 0, 8)
         })
-    }
-
-    private fun closureText(cause: ExitCause): Int = when (cause) {
-        ExitCause.SYSTEM_MEMORY -> R.string.app_exit_memory
-        ExitCause.CRASH -> R.string.app_exit_crash
-        ExitCause.NOT_RESPONDING -> R.string.app_exit_not_responding
-        ExitCause.STOPPED_BY_USER -> R.string.app_exit_user
-        ExitCause.STOPPED_BY_SYSTEM -> R.string.app_exit_system
-        ExitCause.UPDATED -> R.string.app_exit_updated
-        ExitCause.OTHER -> R.string.app_exit_other
     }
 
     companion object {

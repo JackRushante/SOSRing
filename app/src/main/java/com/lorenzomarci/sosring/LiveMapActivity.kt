@@ -1,5 +1,6 @@
 package com.lorenzomarci.sosring
 
+import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -172,7 +173,7 @@ class LiveMapActivity : BaseActivity() {
             PositionRequestPhase.NO_ANSWER -> getString(R.string.location_no_response, contactName)
             else -> null
         }
-        val age = position?.let { getString(R.string.position_age, ageText(it.fixAtMs, now)) }
+        val age = position?.let { getString(R.string.position_age, AgeText.format(this, it.fixAtMs, now)) }
         val waiting = request.phase == PositionRequestPhase.WAITING
         val status = problem ?: when {
             waiting && age != null -> getString(R.string.position_age_updating, age)
@@ -182,26 +183,18 @@ class LiveMapActivity : BaseActivity() {
         showStatus(status, multiline = problem != null || waiting)
         val accuracy = position?.takeIf { it.accuracy > 0f }
             ?.let { getString(R.string.position_accuracy, it.accuracy.toInt()) }
-        showStats(listOfNotNull(age.takeIf { problem != null }, accuracy).joinToString(" · "))
+        showStats(listOfNotNull(age.takeIf { problem != null }, accuracy, batteryText(position)).joinToString(" · "))
         binding.btnRefreshPosition.isEnabled = canAsk(now)
         show(listOfNotNull(position?.toPoint(number)))
     }
+
+    private fun batteryText(position: KnownPosition?): String? =
+        position?.battery?.let { BatteryText.format(this, it, position.charging) }
 
     private fun canAsk(nowMs: Long): Boolean {
         val request = PositionRequests.current(number, nowMs)
         val interval = RequestRatePolicy.askIntervalMs(lastPositions.get(number)?.version ?: 1)
         return request.phase == PositionRequestPhase.IDLE || nowMs - request.sinceMs >= interval
-    }
-
-    private fun ageText(fixAtMs: Long, nowMs: Long): String {
-        val age = PositionTextPolicy.age(fixAtMs, nowMs)
-        return when (age.unit) {
-            AgeUnit.NOW -> getString(R.string.age_now)
-            AgeUnit.SECONDS -> getString(R.string.age_seconds, age.value)
-            AgeUnit.MINUTES -> getString(R.string.age_minutes, age.value)
-            AgeUnit.HOURS -> getString(R.string.age_hours, age.value)
-            AgeUnit.DAYS -> getString(R.string.age_days, age.value)
-        }
     }
 
     private fun refreshSession() {
@@ -222,7 +215,11 @@ class LiveMapActivity : BaseActivity() {
         val intervalMs = (engine?.liveIntervalSeconds ?: LiveIntervalPolicy.DEFAULT) * 1000L
         val state = LiveMapStateFactory.fromPoints(points, isLive, now, intervalMs = intervalMs)
         val problem = if (state.status in PROBLEM_STATES) engine?.liveProblem() else null
-        showStatus(problem ?: resolveStatusText(state), multiline = problem != null)
+        val battery = if (state.status == LiveMapStatus.LIVE) batteryText(lastPositions.get(number)) else null
+        showStatus(
+            problem ?: listOfNotNull(resolveStatusText(state), battery).joinToString(" · "),
+            multiline = problem != null
+        )
         renderStats(points, includeRecent = state.status == LiveMapStatus.LIVE)
         renderLiveActions(engine)
         show(points)
@@ -456,6 +453,16 @@ class LiveMapActivity : BaseActivity() {
                 putExtra(EXTRA_CONTACT_NAME, contactName)
                 putExtra(EXTRA_IS_LIVE, isLive)
             }
+        }
+
+        fun positionPendingIntent(context: Context, contact: VipContact): PendingIntent {
+            val intent = positionIntent(context, contact.number, contact.name).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            return PendingIntent.getActivity(
+                context, contact.number.hashCode(), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
         }
 
         fun positionIntent(

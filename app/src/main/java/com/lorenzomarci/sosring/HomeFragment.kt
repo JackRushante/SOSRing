@@ -158,6 +158,7 @@ private fun setupRecyclerView() {
         adapter = VipNumbersAdapter(
             onEdit = { position, contact -> showEditDialog(position, contact) },
             onCallMode = { contact -> showContactCallMode(contact) },
+            onStatus = { contact -> Push.showContactStatus(requireActivity(), contact) },
             onDelete = { position -> deleteContact(position) },
             onTrackTap = { contact -> showTrackChoiceDialog(contact) },
             onStop = { contact -> stopLiveTrackingFor(contact) },

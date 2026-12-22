@@ -10,6 +10,7 @@ object PushProvider {
     const val supportsLiveTracking: Boolean = true
     const val opensPositionInApp: Boolean = false
     const val supportsServerConfig: Boolean = false
+    const val supportsContactStatus: Boolean = false
 
     private var engineInstance: P2pPushEngine? = null
 
@@ -65,6 +66,8 @@ object PushProvider {
     fun onLocationSharingRevoked(context: Context, number: String) {
         P2pLiveController.stopIncomingIfRequester(context, number)
     }
+
+    fun showContactStatus(activity: Activity, contact: VipContact) {}
 
     fun ensureRegistered(activity: Activity) {
         val ack = UnifiedPush.getAckDistributor(activity)
