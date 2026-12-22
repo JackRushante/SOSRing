@@ -133,6 +133,14 @@
     <string name="location_status_checking">Verifica server…</string>
     <!-- Location Log -->
     <string name="location_log_button">Chi ha richiesto la mia posizione?</string>
+    <string name="app_exit_title">Quando il telefono ha chiuso SOS Ring</string>
+    <string name="app_exit_memory">Chiusa per liberare memoria</string>
+    <string name="app_exit_crash">Chiusa per un errore dell\'app</string>
+    <string name="app_exit_not_responding">Chiusa perché non rispondeva</string>
+    <string name="app_exit_user">Chiusa dalle impostazioni o da una pulizia del telefono</string>
+    <string name="app_exit_system">Chiusa dal sistema</string>
+    <string name="app_exit_updated">Chiusa per installare un aggiornamento</string>
+    <string name="app_exit_other">Chiusa, motivo sconosciuto</string>
     <string name="location_log_hide">Nascondi cronologia</string>
     <string name="location_log_empty">Nessuna richiesta recente</string>
     <string name="location_log_incoming">%1$s ha richiesto la tua posizione</string>

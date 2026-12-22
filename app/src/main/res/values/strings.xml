@@ -134,6 +134,14 @@
     <string name="location_status_checking">Checking server…</string>
     <!-- Location Log -->
     <string name="location_log_button">Who requested my location?</string>
+    <string name="app_exit_title">When the phone closed SOS Ring</string>
+    <string name="app_exit_memory">Closed to free memory</string>
+    <string name="app_exit_crash">Closed by an error in the app</string>
+    <string name="app_exit_not_responding">Closed because it was not responding</string>
+    <string name="app_exit_user">Closed from the phone settings or by a cleaner</string>
+    <string name="app_exit_system">Closed by the system</string>
+    <string name="app_exit_updated">Closed to install an update</string>
+    <string name="app_exit_other">Closed, reason unknown</string>
     <string name="location_log_hide">Hide history</string>
     <string name="location_log_empty">No recent requests</string>
     <string name="location_log_incoming">%1$s requested your location</string>

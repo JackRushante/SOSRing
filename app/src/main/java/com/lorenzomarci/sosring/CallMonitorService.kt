@@ -37,6 +37,8 @@ class CallMonitorService : Service() {
         private const val OVERRIDE_CHANNEL_ID = "sosring_override"
         private const val OVERRIDE_NOTIFICATION_ID = 2
         private const val PERM_WARNING_NOTIFICATION_ID = 5
+        private const val ACTION_SHOW_NOTIFICATION = "com.lorenzomarci.sosring.SHOW_NOTIFICATION"
+        private const val TASK_REMOVED_CHECK_MS = 3_000L
         private const val ACTION_CALL_RINGING = "com.lorenzomarci.sosring.CALL_RINGING"
         private const val ACTION_MESSAGE_ALERT = "com.lorenzomarci.sosring.MESSAGE_VIP_ALERT"
         private const val EXTRA_VIP_NUMBER = "vip_number"
@@ -217,6 +219,7 @@ class CallMonitorService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_SHOW_NOTIFICATION -> refreshNotification()
             ACTION_CALL_RINGING ->
                 intent.getStringExtra(EXTRA_VIP_NUMBER)?.takeUnless { isCallStateIdle() }?.let(::handleRinging)
             ACTION_MESSAGE_ALERT ->
@@ -224,6 +227,11 @@ class CallMonitorService : Service() {
             ACTION_TOGGLE_OVERRIDE_SILENCE -> toggleOverrideSilence()
         }
         return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        PushWatchdog.schedule(this, TASK_REMOVED_CHECK_MS)
     }
 
     fun setLocationForegroundType(active: Boolean) {
@@ -771,12 +779,19 @@ class CallMonitorService : Service() {
             PendingIntent.FLAG_IMMUTABLE
         )
 
+        val dismissedIntent = PendingIntent.getService(
+            this, NOTIFICATION_ID,
+            Intent(this, CallMonitorService::class.java).setAction(ACTION_SHOW_NOTIFICATION),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val count = prefs.getContacts().size
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.notif_service_title))
             .setContentText(getString(R.string.notif_service_text, count))
             .setSmallIcon(R.drawable.ic_notification_sos)
             .setContentIntent(openIntent)
+            .setDeleteIntent(dismissedIntent)
             .setOngoing(true)
             .build()
     }
