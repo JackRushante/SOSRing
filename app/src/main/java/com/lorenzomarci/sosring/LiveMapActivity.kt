@@ -64,6 +64,7 @@ class LiveMapActivity : BaseActivity() {
         binding.tvContactName.text = contactName
         setupMap(savedInstanceState)
         setupControls()
+        showOnlyHere()
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_REQUEST, false)) requestPosition()
     }
 
@@ -121,8 +122,12 @@ class LiveMapActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         trackMap?.onResume()
-        PositionRequests.visibleNumber = if (isPositionMode) number else Push.liveEngine()?.liveContactNumber
+        showOnlyHere()
         refreshHandler.post(refreshRunnable)
+    }
+
+    private fun showOnlyHere() {
+        PositionRequests.visibleNumber = if (isPositionMode) number else Push.liveEngine()?.liveContactNumber
     }
 
     override fun onPause() {
@@ -176,10 +181,14 @@ class LiveMapActivity : BaseActivity() {
         val accuracy = position?.takeIf { it.accuracy > 0f }
             ?.let { getString(R.string.position_accuracy, it.accuracy.toInt()) }
         showStats(listOfNotNull(age.takeIf { problem != null }, accuracy).joinToString(" · "))
-        val interval = RequestRatePolicy.askIntervalMs(position?.version ?: 1)
-        binding.btnRefreshPosition.isEnabled =
-            request.phase == PositionRequestPhase.IDLE || now - request.sinceMs >= interval
+        binding.btnRefreshPosition.isEnabled = canAsk(now)
         show(listOfNotNull(position?.toPoint(number)))
+    }
+
+    private fun canAsk(nowMs: Long): Boolean {
+        val request = PositionRequests.current(number, nowMs)
+        val interval = RequestRatePolicy.askIntervalMs(lastPositions.get(number)?.version ?: 1)
+        return request.phase == PositionRequestPhase.IDLE || nowMs - request.sinceMs >= interval
     }
 
     private fun ageText(fixAtMs: Long, nowMs: Long): String {
@@ -319,10 +328,10 @@ class LiveMapActivity : BaseActivity() {
 
     private fun requestPosition() {
         val contact = contact() ?: return
-        val now = System.currentTimeMillis()
+        if (!canAsk(System.currentTimeMillis())) return
         val block = Push.locationBlock(this, contact)
         if (block != null || !Push.requestLocation(this, contact)) {
-            PositionRequests.start(number, now)
+            PositionRequests.start(number, NEVER_SENT_MS)
             PositionRequests.failed(number, block ?: getString(R.string.location_service_not_running))
         }
         setFollowEnabled(true)
@@ -421,6 +430,7 @@ class LiveMapActivity : BaseActivity() {
         private const val EXTRA_REQUEST = "request"
         private const val STATE_MAP = "map"
         private const val MENU_GROUP = 1
+        private const val NEVER_SENT_MS = 0L
         private const val REFRESH_MS = 2_000L
         private const val POSITION_REFRESH_MS = 1_000L
         private val PROBLEM_STATES = setOf(LiveMapStatus.WAITING_FIRST, LiveMapStatus.STALLED)

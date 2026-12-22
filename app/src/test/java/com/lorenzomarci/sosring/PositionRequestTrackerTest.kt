@@ -26,6 +26,13 @@ class PositionRequestTrackerTest {
         assertEquals(PositionRequestPhase.NO_ANSWER, phase(61_000L))
     }
 
+    @Test fun quickAnswerAloneIsNotReportedAsNoAnswer() {
+        tracker.start(number, 1_000L)
+        tracker.received(number, isFinal = false)
+        assertEquals(PositionRequestPhase.DONE, phase(61_000L))
+        assertFalse(tracker.isUnanswered(number, 1_000L))
+    }
+
     @Test fun lateAnswerStillCloses() {
         tracker.start(number, 1_000L)
         tracker.received(number, isFinal = true)

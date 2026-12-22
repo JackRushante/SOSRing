@@ -802,7 +802,6 @@ private fun setupRecyclerView() {
             .setMessage(getString(R.string.remove_contact_msg, contact.name, contact.number))
             .setPositiveButton(getString(R.string.btn_remove)) { _, _ ->
                 VipMessageAlerts.onContactRemoved(requireContext(), contact.number)
-                LastPositionStore(requireContext()).remove(contact.number)
                 contacts.removeAt(position)
                 saveAndRefresh()
             }
@@ -812,6 +811,7 @@ private fun setupRecyclerView() {
 
     private fun saveAndRefresh() {
         prefs.saveContacts(contacts)
+        LastPositionStore(requireContext()).keepOnly(contacts.map { it.number })
         adapter.submitList(contacts.toList())
         CallMonitorService.getInstance()?.refreshNotification()
     }

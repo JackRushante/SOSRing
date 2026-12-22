@@ -457,6 +457,7 @@ class SettingsFragment : Fragment() {
         bindCallVolume()
         CallAlertSettingsUi.bind(binding.callAlertSettings.root, prefs)
         prefs.saveContacts(config.contacts)
+        LastPositionStore(requireContext()).keepOnly(config.contacts.map { it.number })
         prefs.saveQuietRules(config.quietRules)
 
         Toast.makeText(requireContext(), getString(R.string.backup_import_success), Toast.LENGTH_SHORT).show()
