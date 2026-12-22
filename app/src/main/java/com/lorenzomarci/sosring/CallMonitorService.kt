@@ -84,8 +84,13 @@ class CallMonitorService : Service() {
         }
     }
 
-    var pushEngine: PushEngine? = null
-        private set
+    val pushEngine: PushEngine? get() = Push.engine()
+
+    fun restartPushEngine() {
+        Push.engine()?.stop()
+        if (Push.canStart(this)) Push.start(this)
+        PushWatchdog.schedule(this)
+    }
 
     private var updateChecker: UpdateChecker? = null
     private val updateHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -182,7 +187,6 @@ class CallMonitorService : Service() {
 
         if (Push.canStart(this)) {
             Push.start(this)
-            pushEngine = Push.engine()
         }
         PushWatchdog.schedule(this)
 
@@ -232,8 +236,7 @@ class CallMonitorService : Service() {
         prefs.unregisterChangeListener(callPreferencesListener)
         updateHandler.removeCallbacksAndMessages(null)
         overrideHandler.removeCallbacksAndMessages(null)
-        pushEngine?.stop()
-        pushEngine = null
+        Push.engine()?.stop()
         stopRingtoneAndVibration()
         if (isOverriding) restoreAudio()
         unregisterReceiver(phoneReceiver)
