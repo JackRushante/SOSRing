@@ -264,11 +264,11 @@ class LiveMapActivity : BaseActivity() {
         val state = LiveMapStateFactory.fromPoints(points, isLive = false, nowMs = nowMs, sessionEnded = true)
         if (wasLive && endReason == null) endReason = Push.liveEngine()?.liveEndReason()
         showStatus(endReason ?: resolveStatusText(state), multiline = endReason != null)
-        renderStats(points, includeRecent = false)
         binding.intervalPanel.visibility = View.GONE
         binding.tvBattery.visibility = View.GONE
         showActions(position = wasLive && contact() != null, live = false)
         val lastKnown = points.ifEmpty { shownPoints }.ifEmpty { listOfNotNull(lastPositions.get(number)?.toPoint(number)) }
+        renderStats(lastKnown, includeRecent = false)
         show(lastKnown)
         refreshHandler.removeCallbacks(refreshRunnable)
     }
