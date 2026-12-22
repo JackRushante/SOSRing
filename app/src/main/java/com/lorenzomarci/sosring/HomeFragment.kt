@@ -107,17 +107,24 @@ class HomeFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        refresh()
+        resumePairingAfterAccessSettings()
+    }
+
+    fun refresh() {
+        if (_binding == null) return
         updatePermissionStatus()
         binding.switchService.isChecked = prefs.isServiceEnabled
         updateServiceHero(binding.switchService.isChecked)
         updateCallModeSummary()
         loadContacts()
         updateMuteTimerUI()
+        countdownHandler.removeCallbacks(countdownRunnable)
         if (prefs.isMuted) {
             countdownHandler.post(countdownRunnable)
         }
+        liveRefreshHandler.removeCallbacks(liveRefreshRunnable)
         liveRefreshHandler.post(liveRefreshRunnable)
-        resumePairingAfterAccessSettings()
     }
 
     /** Back from the notification-access screen: go on with the pairing, or say why it cannot start. */

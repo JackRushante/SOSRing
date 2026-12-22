@@ -23,7 +23,7 @@ class MainActivity : BaseActivity() {
         override fun onReceive(context: Context, intent: Intent) {
             val current = supportFragmentManager.findFragmentById(R.id.fragmentContainer)
             if (current is HomeFragment) {
-                current.onResume()
+                current.refresh()
             }
         }
     }
