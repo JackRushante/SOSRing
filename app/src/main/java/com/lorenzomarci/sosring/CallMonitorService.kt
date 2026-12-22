@@ -162,6 +162,10 @@ class CallMonitorService : Service() {
         }
     }
 
+    fun onRingingReported(number: String) {
+        if (callState() == TelephonyManager.CALL_STATE_RINGING) handleRinging(number)
+    }
+
     private fun handleRinging(number: String?) {
         warnIfCriticalPermsMissing()
         if (isOverriding && overrideKind == OverrideKind.MESSAGE) restoreAudio()
@@ -178,7 +182,12 @@ class CallMonitorService : Service() {
         prefs = PrefsManager(this)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        repeatCalls = RepeatCallStore(this, prefs, !startedByCall && !isCallStateIdle())
+        repeatCalls = RepeatCallStore(
+            this,
+            prefs,
+            phoneBusy = !startedByCall && !isCallStateIdle(),
+            phoneRinging = callState() == TelephonyManager.CALL_STATE_RINGING
+        )
         startedByCall = false
         prefs.registerChangeListener(callPreferencesListener)
 
@@ -289,14 +298,15 @@ class CallMonitorService : Service() {
         }
     }
 
+    private fun isCallStateIdle(): Boolean = callState() == TelephonyManager.CALL_STATE_IDLE
+
     @Suppress("DEPRECATION")
-    private fun isCallStateIdle(): Boolean {
+    private fun callState(): Int? {
         return try {
-            val telephonyManager = getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-            telephonyManager.callState == TelephonyManager.CALL_STATE_IDLE
+            (getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager).callState
         } catch (e: SecurityException) {
             Log.w(TAG, "Cannot read call state: ${e.message}")
-            false
+            null
         }
     }
 

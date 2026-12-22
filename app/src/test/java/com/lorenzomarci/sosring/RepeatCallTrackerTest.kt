@@ -21,6 +21,28 @@ class RepeatCallTrackerTest {
         assertEquals(false, decision?.shouldRing)
     }
 
+    @Test fun callThatStartedRingingWhileTheProcessWasDeadStillRings() {
+        val restored = RepeatCallTracker()
+        restored.restore(RepeatCallTracker().snapshot(), 100, window, phoneBusy = true, phoneRinging = true)
+        assertFalse(restored.busy)
+        assertEquals(true, ring(restored, 200, mode = CallAlertMode.FIRST)?.shouldRing)
+        assertNull(ring(restored, 201, mode = CallAlertMode.FIRST))
+    }
+
+    @Test fun callAlreadyHandledBeforeTheProcessDiedIsNotCountedAgain() {
+        val before = RepeatCallTracker()
+        ring(before, 0)
+        val restored = RepeatCallTracker()
+        restored.restore(before.snapshot(), 100, window, phoneBusy = true, phoneRinging = true)
+        assertNull(ring(restored, 200))
+    }
+
+    @Test fun callWaitingDuringAConversationIsNotANewCallAfterARestart() {
+        val restored = RepeatCallTracker()
+        restored.restore(RepeatCallTracker().snapshot(), 100, window, phoneBusy = true, phoneRinging = false)
+        assertNull(ring(restored, 200, mode = CallAlertMode.FIRST))
+    }
+
     private val a = "a".repeat(64)
     private val b = "b".repeat(64)
     private val window = 300_000L

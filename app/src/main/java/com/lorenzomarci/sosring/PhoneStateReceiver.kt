@@ -9,10 +9,16 @@ import android.util.Log
 class PhoneStateReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != TelephonyManager.ACTION_PHONE_STATE_CHANGED) return
-        if (CallMonitorService.getInstance() != null) return
+        val state = intent.getStringExtra(TelephonyManager.EXTRA_STATE)
+        CallMonitorService.getInstance()?.let { service ->
+            if (state == TelephonyManager.EXTRA_STATE_RINGING) {
+                intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)?.let(service::onRingingReported)
+            }
+            return
+        }
         val prefs = PrefsManager(context)
 
-        when (intent.getStringExtra(TelephonyManager.EXTRA_STATE)) {
+        when (state) {
             TelephonyManager.EXTRA_STATE_RINGING -> {
                 val number = intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER) ?: return
                 if (prefs.isServiceEnabled) onRinging(context, prefs, number)

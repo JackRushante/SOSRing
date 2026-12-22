@@ -7,7 +7,12 @@ import org.json.JSONObject
 import java.security.MessageDigest
 import kotlin.math.abs
 
-class RepeatCallStore(context: Context, private val prefs: PrefsManager, phoneBusy: Boolean) {
+class RepeatCallStore(
+    context: Context,
+    private val prefs: PrefsManager,
+    phoneBusy: Boolean,
+    phoneRinging: Boolean
+) {
     private val storage = context.getSharedPreferences("sosring_call_attempts", Context.MODE_PRIVATE)
     private val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
     private val tracker = RepeatCallTracker()
@@ -21,9 +26,9 @@ class RepeatCallStore(context: Context, private val prefs: PrefsManager, phoneBu
         if (boot >= 0 && saved.optInt("boot", -2) == boot) {
             checkedElapsed = saved.optLong("elapsed", checkedElapsed)
             checkedWall = saved.optLong("wall", checkedWall)
-            tracker.restore(saved, SystemClock.elapsedRealtime(), windowMs, phoneBusy)
+            tracker.restore(saved, SystemClock.elapsedRealtime(), windowMs, phoneBusy, phoneRinging)
         } else {
-            tracker.restore(JSONObject(), checkedElapsed, windowMs, phoneBusy)
+            tracker.restore(JSONObject(), checkedElapsed, windowMs, phoneBusy, phoneRinging)
         }
         checkGates()
         save()

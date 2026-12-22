@@ -105,7 +105,13 @@ class RepeatCallTracker {
         put("active", activeKey ?: JSONObject.NULL)
     }
 
-    fun restore(snapshot: JSONObject, now: Long, windowMs: Long, phoneBusy: Boolean) {
+    fun restore(
+        snapshot: JSONObject,
+        now: Long,
+        windowMs: Long,
+        phoneBusy: Boolean,
+        phoneRinging: Boolean = false
+    ) {
         history.clear()
         val rows = snapshot.optJSONArray("history") ?: JSONArray()
         for (i in 0 until minOf(rows.length(), 1000)) {
@@ -120,9 +126,11 @@ class RepeatCallTracker {
         // If the process died during a call, its outcome is unknown: never infer a missed call.
         history.remove(snapshot.optString("active"))
         prune(now, windowMs)
-        busy = phoneBusy
-        ringing = phoneBusy
-        claimed = phoneBusy
+        val neverSeen = phoneRinging && snapshot.isNull("active")
+        val handled = phoneBusy && !neverSeen
+        busy = handled
+        ringing = handled
+        claimed = handled
         activeKey = null
         activeAttempt = null
     }
