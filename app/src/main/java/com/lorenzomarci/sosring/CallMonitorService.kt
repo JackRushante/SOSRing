@@ -186,7 +186,7 @@ class CallMonitorService : Service() {
             this,
             prefs,
             phoneBusy = !startedByCall && !isCallStateIdle(),
-            phoneRinging = callState() == TelephonyManager.CALL_STATE_RINGING
+            phoneRinging = callState() == TelephonyManager.CALL_STATE_RINGING && audioManager.mode != AudioManager.MODE_IN_CALL
         )
         startedByCall = false
         prefs.registerChangeListener(callPreferencesListener)
