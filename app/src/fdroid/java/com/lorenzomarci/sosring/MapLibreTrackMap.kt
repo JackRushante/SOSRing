@@ -3,7 +3,9 @@ package com.lorenzomarci.sosring
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
+import android.text.Html
 import android.view.View
+import android.widget.Toast
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -11,6 +13,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.module.http.HttpRequestUtil
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
@@ -30,34 +33,78 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 
-class MapLibreTrackMap(context: Context) : TrackMap {
+class MapLibreTrackMap(private val context: Context) : TrackMap {
 
     private val mapView: MapView
+    private val chosen = MapSourceStore(context).source()
     private var map: MapLibreMap? = null
+    private var active: MapSource = chosen
+    private var mapStyle = PrefsManager(context).mapStyle
+    private var loading = false
+    private var points: List<LocationPoint> = emptyList()
+    private var onReady: (() -> Unit)? = null
     private var userMoved: () -> Unit = {}
+    private var attributionChanged: (CharSequence) -> Unit = {}
 
     init {
         MapLibre.getInstance(context)
+        HttpRequestUtil.setPrintRequestUrlOnFailure(false)
         mapView = MapView(context)
     }
 
     override val view: View get() = mapView
-    override val styles = listOf(MapStyle.ROADS)
-    override val attribution: Int = R.string.live_map_attribution
+    override val styles =
+        if (chosen is MapSource.Esri) listOf(MapStyle.SATELLITE, MapStyle.ROADS) else listOf(MapStyle.ROADS)
 
     override fun onCreate(state: Bundle?, onReady: () -> Unit) {
+        this.onReady = onReady
         mapView.onCreate(state)
+        mapView.addOnDidFailLoadingMapListener { useOpenStreetMap() }
+        mapView.addOnDidFinishLoadingMapListener { showAttribution() }
         mapView.getMapAsync { loadedMap ->
             map = loadedMap
             loadedMap.uiSettings.isLogoEnabled = false
             loadedMap.addOnCameraMoveStartedListener { reason ->
                 if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) userMoved()
             }
-            loadedMap.setStyle(Style.Builder().fromJson(OSM_RASTER_STYLE_JSON)) { style ->
-                setupLayers(style)
-                onReady()
-            }
+            loadStyle()
         }
+    }
+
+    private fun loadStyle() {
+        val currentMap = map ?: return
+        val url = MapSourcePolicy.styleUrl(active, mapStyle)
+        val builder = Style.Builder()
+        if (url != null) builder.fromUri(url) else builder.fromJson(MapSourcePolicy.tilesStyleJson(active))
+        loading = true
+        currentMap.setStyle(builder) { style ->
+            loading = false
+            setupLayers(style)
+            draw(style)
+            showAttribution()
+            onReady?.invoke()
+            onReady = null
+        }
+    }
+
+    private fun useOpenStreetMap() {
+        if (!loading || active == MapSource.OpenStreetMap) return
+        active = MapSource.OpenStreetMap
+        Toast.makeText(context, R.string.map_provider_unavailable, Toast.LENGTH_LONG).show()
+        loadStyle()
+    }
+
+    private fun showAttribution() {
+        val owner = when (val source = active) {
+            MapSource.OpenStreetMap -> context.getString(R.string.live_map_attribution)
+            is MapSource.Esri -> context.getString(R.string.map_esri_attribution)
+            is MapSource.CustomTiles -> MapSourcePolicy.hostOf(source.template)
+            is MapSource.CustomStyle -> MapSourcePolicy.hostOf(source.url)
+        }
+        val credits = map?.style?.sources.orEmpty()
+            .mapNotNull { it.attribution }
+            .map { Html.fromHtml(it, Html.FROM_HTML_MODE_COMPACT).toString().trim() }
+        attributionChanged((listOfNotNull(owner) + credits).filter(String::isNotEmpty).distinct().joinToString(" · "))
     }
 
     override fun onStart() = mapView.onStart()
@@ -68,15 +115,29 @@ class MapLibreTrackMap(context: Context) : TrackMap {
     override fun onLowMemory() = mapView.onLowMemory()
     override fun onSaveInstanceState(state: Bundle) = mapView.onSaveInstanceState(state)
 
-    override fun setStyle(style: MapStyle) = Unit
+    override fun setStyle(style: MapStyle) {
+        if (styles.size < 2 || style == mapStyle && active == chosen) return
+        mapStyle = style
+        active = chosen
+        loadStyle()
+    }
+
     override fun setInsets(top: Int, bottom: Int) = Unit
 
     override fun onUserMoved(listener: () -> Unit) {
         userMoved = listener
     }
 
+    override fun onAttributionChanged(listener: (CharSequence) -> Unit) {
+        attributionChanged = listener
+    }
+
     override fun render(points: List<LocationPoint>) {
-        val style = map?.style ?: return
+        this.points = points
+        if (!loading) map?.style?.let(::draw)
+    }
+
+    private fun draw(style: Style) {
         val latest = points.lastOrNull()
         style.getSourceAs<GeoJsonSource>(PATH_SOURCE_ID)?.setGeoJson(pathOf(points))
         style.getSourceAs<GeoJsonSource>(LATEST_SOURCE_ID)?.setGeoJson(pointOf(latest))
@@ -155,25 +216,5 @@ class MapLibreTrackMap(context: Context) : TrackMap {
         private const val LATEST_SOURCE_ID = "live-latest-source"
         private const val START_SOURCE_ID = "live-start-source"
         private const val ACCURACY_SOURCE_ID = "live-accuracy-source"
-        private const val OSM_RASTER_STYLE_JSON = """
-            {
-              "version": 8,
-              "sources": {
-                "osm": {
-                  "type": "raster",
-                  "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-                  "tileSize": 256,
-                  "attribution": "© OpenStreetMap contributors"
-                }
-              },
-              "layers": [
-                {
-                  "id": "osm",
-                  "type": "raster",
-                  "source": "osm"
-                }
-              ]
-            }
-        """
     }
 }

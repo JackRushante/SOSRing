@@ -122,6 +122,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
+                android:layout_marginEnd="64dp"
                 android:background="@drawable/live_map_panel_bg"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="5dp"

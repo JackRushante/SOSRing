@@ -79,8 +79,11 @@ class LiveMapActivity : BaseActivity() {
             map.view,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         )
-        map.attribution?.let(binding.tvAttribution::setText)
-        binding.tvAttribution.visibility = visibleIf(map.attribution != null)
+        binding.tvAttribution.visibility = View.GONE
+        map.onAttributionChanged { text ->
+            binding.tvAttribution.text = text
+            binding.tvAttribution.visibility = visibleIf(text.isNotEmpty())
+        }
         binding.btnMapStyle.visibility = visibleIf(map.styles.size > 1)
         map.onUserMoved { setFollowEnabled(false) }
         map.onCreate(savedInstanceState?.getBundle(STATE_MAP)) {

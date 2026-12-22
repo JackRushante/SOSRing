@@ -8,7 +8,6 @@ enum class MapStyle { SATELLITE, ROADS, TERRAIN }
 interface TrackMap {
     val view: View
     val styles: List<MapStyle>
-    val attribution: Int?
 
     fun onCreate(state: Bundle?, onReady: () -> Unit)
     fun onStart()
@@ -21,6 +20,7 @@ interface TrackMap {
 
     fun setStyle(style: MapStyle)
     fun setInsets(top: Int, bottom: Int)
+    fun onAttributionChanged(listener: (CharSequence) -> Unit) = Unit
     fun onUserMoved(listener: () -> Unit)
     fun render(points: List<LocationPoint>)
     fun centerOn(lat: Double, lon: Double, firstFix: Boolean)

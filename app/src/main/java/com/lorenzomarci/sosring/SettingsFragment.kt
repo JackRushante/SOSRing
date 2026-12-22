@@ -57,6 +57,7 @@ class SettingsFragment : Fragment() {
         setupMessageAlerts()
         setupQuietHours()
         setupLocationSharing()
+        setupMap()
         setupBackup()
     }
 
@@ -217,6 +218,15 @@ class SettingsFragment : Fragment() {
             } else {
                 showAddQuietRuleDialog()
             }
+        }
+    }
+
+    private fun setupMap() {
+        val summary = TrackMapProvider.settingsSummary(requireContext())
+        binding.cardMap.visibility = if (summary == null) View.GONE else View.VISIBLE
+        binding.tvMapProvider.text = summary
+        binding.cardMap.setOnClickListener {
+            TrackMapProvider.openSettings(requireContext()) { if (_binding != null) setupMap() }
         }
     }
 

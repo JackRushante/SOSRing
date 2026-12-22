@@ -4,10 +4,14 @@
         <exclude domain="sharedpref" path="sosring_peers.xml" />
         <exclude domain="sharedpref" path="sosring_unifiedpush.xml" />
         <exclude domain="sharedpref" path="sosring_prefs.xml" />
+        <exclude domain="sharedpref" path="sosring_map.xml" />
+        <exclude domain="sharedpref" path="sosring_positions.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="sosring_peers.xml" />
         <exclude domain="sharedpref" path="sosring_unifiedpush.xml" />
         <exclude domain="sharedpref" path="sosring_prefs.xml" />
+        <exclude domain="sharedpref" path="sosring_map.xml" />
+        <exclude domain="sharedpref" path="sosring_positions.xml" />
     </device-transfer>
 </data-extraction-rules>

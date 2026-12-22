@@ -3,4 +3,6 @@
     <exclude domain="sharedpref" path="sosring_peers.xml" />
     <exclude domain="sharedpref" path="sosring_unifiedpush.xml" />
     <exclude domain="sharedpref" path="sosring_prefs.xml" />
+    <exclude domain="sharedpref" path="sosring_map.xml" />
+    <exclude domain="sharedpref" path="sosring_positions.xml" />
 </full-backup-content>
