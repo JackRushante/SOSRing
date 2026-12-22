@@ -1,0 +1,4 @@
+Positions now open on a map inside the app, with their age, accuracy and an Update position button.
+Choose the map: OpenStreetMap, Esri satellite with your own key, or a custom address.
+Live tracking: 5, 10 or 30 seconds, changeable while it runs.
+More reliable: rings for a VIP call even if Android had closed the app, comes back after a swipe.

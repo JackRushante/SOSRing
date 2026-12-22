@@ -24,7 +24,7 @@ SOS Ring solves this with a foreground service that monitors incoming calls and,
 - Works in **Silent**, **Vibrate**, AND **Do Not Disturb** mode
 - Full state restore after each alert (ringer mode, all volumes including alarm, DND)
 - Temporary mute timer (1-12 hours) and Quiet Hours apply to both calls and messages
-- Survives reboots (auto-start)
+- Survives reboots (auto-start), restarts by itself when Android kills it, and still rings for a VIP call that arrives while it is not running
 - Minimal battery usage (event-driven, no polling)
 - Dark mode (follows system), English and Italian
 - No ads, no analytics, no tracking
@@ -49,7 +49,9 @@ Entirely optional and off by default. It uses **UnifiedPush** as the transport, 
 - **End-to-end encrypted** with Web Push encryption (RFC 8291); the distributor never sees your location
 - Each message is **signed** with a per-device key in the Android Keystore so the recipient can verify the sender
 - Peers **pair explicitly via QR code**; sharing is off by default, per contact
-- **Live tracking** streams a position roughly every 10 seconds for a chosen duration and shows the path on an **OpenStreetMap** map inside the app; the path is saved locally on the requester's device only
+- **Position on request** opens on a map inside the app, with its age and accuracy and an **Update position** button; when the other phone has a recent position it answers with that first, then with the exact one
+- **Live tracking** streams positions for a chosen duration and shows the path on the same map; you can switch between 5, 10 and 30 seconds while it runs. The path is saved locally on the requester's device only
+- **Choose the map**: OpenStreetMap by default, or Esri satellite and streets with your own free ArcGIS API key, or any tile or MapLibre style address over HTTPS. The key is stored encrypted on the phone and left out of backups
 - The **live map** shows duration, distance, average speed and speed over the last minute (with GPS jitter filtering), an accuracy circle around the latest position, and a button to open that position in your maps app
 
 ## Permissions
