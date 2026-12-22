@@ -2,6 +2,7 @@ package com.lorenzomarci.sosring
 
 interface PushEngine {
     val liveContactNumber: String?
+    val isConnected: Boolean get() = true
     fun requestLocation(contact: VipContact)
     fun runDiscovery()
     fun startLiveTracking(contact: VipContact, durationMinutes: Int = 15): Boolean
