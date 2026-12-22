@@ -9,6 +9,10 @@ interface PushEngine {
     fun stopLiveTracking()
     fun getLiveSessionId(): String?
 
+    val liveIntervalSeconds: Int get() = LiveIntervalPolicy.DEFAULT
+    val canChangeLiveInterval: Boolean get() = false
+    fun updateLiveInterval(seconds: Int): Boolean = false
+
     /** Why the outgoing live session gets no positions, when known; shown on the live map. */
     fun liveProblem(): String? = null
 

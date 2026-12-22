@@ -51,6 +51,8 @@ class LocationLogFragment : Fragment() {
                     getString(R.string.location_log_denied, entry.name)
                 } else if (entry.type == "incoming_failed") {
                     getString(R.string.location_log_failed, entry.name)
+                } else if (entry.type == "followed") {
+                    getString(R.string.location_log_followed, entry.name)
                 } else {
                     "\u2B07 ${getString(R.string.location_log_incoming, entry.name)}"
                 }
@@ -97,6 +99,6 @@ class LocationLogFragment : Fragment() {
         private const val MAX_CLOSURES = 10
 
         // "incoming_failed": the request arrived but no position reached the requester.
-        private val SHOWN_TYPES = setOf("incoming", "incoming_denied", "incoming_failed")
+        private val SHOWN_TYPES = setOf("incoming", "incoming_denied", "incoming_failed", "followed")
     }
 }

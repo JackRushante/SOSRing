@@ -5,8 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <org.maplibre.android.maps.MapView
-        android:id="@+id/mapView"
+    <FrameLayout
+        android:id="@+id/mapContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
@@ -81,6 +81,18 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/btnMapStyle"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_badge_soft"
+            android:contentDescription="@string/map_style_button"
+            android:padding="11dp"
+            android:src="@drawable/ic_layers"
+            android:visibility="gone"
+            app:tint="?attr/tokenAccent" />
+
+        <ImageButton
             android:id="@+id/btnRecenter"
             android:layout_width="44dp"
             android:layout_height="44dp"
@@ -91,32 +103,133 @@
             app:tint="?attr/tokenAccent" />
     </LinearLayout>
 
-    <ImageButton
-        android:id="@+id/btnOpenMaps"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="12dp"
-        android:layout_marginBottom="16dp"
-        android:background="@drawable/live_map_panel_bg"
-        android:contentDescription="@string/path_open_external"
-        android:elevation="8dp"
-        android:padding="14dp"
-        android:src="@drawable/ic_navigate"
-        android:visibility="gone"
-        app:tint="?attr/tokenAccent" />
-
-    <TextView
-        android:id="@+id/tvAttribution"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/bottomPanel"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|start"
-        android:layout_marginStart="8dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/live_map_panel_bg"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="5dp"
-        android:text="@string/live_map_attribution"
-        android:textColor="@color/ink_secondary"
-        android:textSize="10sp" />
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:paddingBottom="8dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:id="@+id/tvAttribution"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:background="@drawable/live_map_panel_bg"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="5dp"
+                android:textColor="@color/ink_secondary"
+                android:textSize="10sp" />
+
+            <ImageButton
+                android:id="@+id/btnOpenMaps"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_gravity="bottom|end"
+                android:background="@drawable/live_map_panel_bg"
+                android:contentDescription="@string/path_open_external"
+                android:elevation="8dp"
+                android:padding="14dp"
+                android:src="@drawable/ic_navigate"
+                android:visibility="gone"
+                app:tint="?attr/tokenAccent" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/positionActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:background="@drawable/live_map_panel_bg"
+            android:elevation="8dp"
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRefreshPosition"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/position_refresh" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFollow"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/position_follow" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/liveActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:background="@drawable/live_map_panel_bg"
+            android:elevation="8dp"
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/intervalGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnIntervalFast"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/live_interval_fast"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnIntervalNormal"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/live_interval_normal"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnIntervalLight"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/live_interval_light"
+                    android:textSize="12sp" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStopFollow"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/location_live_stop"
+                android:textColor="@color/danger" />
+        </LinearLayout>
+    </LinearLayout>
 </FrameLayout>

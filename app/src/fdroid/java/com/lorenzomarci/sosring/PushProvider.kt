@@ -8,6 +8,7 @@ import org.unifiedpush.android.connector.UnifiedPush
 object PushProvider {
 
     const val supportsLiveTracking: Boolean = true
+    const val opensPositionInApp: Boolean = false
     const val supportsServerConfig: Boolean = false
 
     private var engineInstance: P2pPushEngine? = null

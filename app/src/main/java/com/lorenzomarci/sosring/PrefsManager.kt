@@ -125,6 +125,10 @@ class PrefsManager(context: Context) {
         get() = prefs.getBoolean(KEY_SERVICE_ENABLED, false)
         set(value) = setCallPreference(KEY_SERVICE_ENABLED, value)
 
+    var mapStyle: MapStyle
+        get() = MapStyle.entries.find { it.name == prefs.getString("map_style", null) } ?: MapStyle.SATELLITE
+        set(value) = prefs.edit().putString("map_style", value.name).apply()
+
     var themePalette: AppPalette
         get() = AppPalette.fromStoredOrdinal(prefs.getInt(KEY_THEME_PALETTE, AppPalette.INDACO.ordinal))
         set(value) = prefs.edit().putInt(KEY_THEME_PALETTE, value.ordinal).apply()

@@ -16,12 +16,13 @@ object LiveMapStateFactory {
         points: List<LocationPoint>,
         isLive: Boolean,
         nowMs: Long,
-        sessionEnded: Boolean = false
+        sessionEnded: Boolean = false,
+        intervalMs: Long = LiveIntervalPolicy.DEFAULT * 1000L
     ): LiveMapState {
         val latest = points.lastOrNull()
         val ageSeconds = if (latest != null) ((nowMs - latest.timestamp) / 1000).coerceAtLeast(0) else 0L
         val stalled = latest != null && isLive &&
-            ageSeconds * 1000 >= LiveSessionPolicy.MIN_STALE_MS
+            ageSeconds * 1000 >= LiveSessionPolicy.staleAfterMs(intervalMs)
         val status = when {
             sessionEnded -> LiveMapStatus.ENDED
             latest == null && isLive -> LiveMapStatus.WAITING_FIRST

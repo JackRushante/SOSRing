@@ -270,37 +270,10 @@ private fun setupRecyclerView() {
             showLocationShareUnavailable()
             return
         }
-        val activeNumber = engine?.liveContactNumber
-        if (activeNumber != null && activeNumber != contact.number) {
-            Toast.makeText(requireContext(), getString(R.string.live_track_already_active), Toast.LENGTH_LONG).show()
-            return
+        LiveFollowDialog.show(requireContext(), contact) {
+            adapter.notifyDataSetChanged()
+            if (Push.opensPositionInApp) viewContactPath(contact)
         }
-        val ctx = requireContext()
-        val view = LayoutInflater.from(ctx).inflate(R.layout.dialog_live_track_duration, null)
-        val npDuration = view.findViewById<NumberPicker>(R.id.npDuration)
-        npDuration.minValue = LiveTrackingUiPolicy.MIN_DURATION_MINUTES
-        npDuration.maxValue = LiveTrackingUiPolicy.MAX_DURATION_MINUTES
-        npDuration.value = LiveTrackingUiPolicy.DEFAULT_DURATION_MINUTES
-        npDuration.wrapSelectorWheel = false
-        view.findViewById<android.widget.TextView>(R.id.tvDurationLabel).text =
-            getString(R.string.live_track_duration_label)
-        MaterialAlertDialogBuilder(ctx)
-            .setTitle(getString(R.string.live_track_dialog_title))
-            .setView(view)
-            .setMessage(getString(R.string.live_track_dialog_message, npDuration.value))
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val minutes = npDuration.value
-                if (Push.startLiveTracking(ctx, contact, minutes)) {
-                    Toast.makeText(ctx, getString(R.string.live_track_started, minutes), Toast.LENGTH_SHORT).show()
-                    adapter.notifyDataSetChanged()
-                } else if (Push.supportsServerConfig) {
-                    Toast.makeText(ctx, getString(R.string.live_track_already_active), Toast.LENGTH_LONG).show()
-                } else {
-                    Toast.makeText(ctx, getString(R.string.location_service_not_running), Toast.LENGTH_LONG).show()
-                }
-            }
-            .setNegativeButton(getString(R.string.btn_cancel), null)
-            .show()
     }
 
     private fun stopLiveTrackingFor(contact: VipContact) {
@@ -477,6 +450,12 @@ private fun setupRecyclerView() {
         val block = Push.locationBlock(requireContext(), contact)
         if (block != null) {
             Toast.makeText(requireContext(), block, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (Push.opensPositionInApp) {
+            startActivity(
+                LiveMapActivity.positionIntent(requireContext(), contact.number, contact.name, requestNow = true)
+            )
             return
         }
         if (Push.requestLocation(requireContext(), contact)) {
@@ -823,6 +802,7 @@ private fun setupRecyclerView() {
             .setMessage(getString(R.string.remove_contact_msg, contact.name, contact.number))
             .setPositiveButton(getString(R.string.btn_remove)) { _, _ ->
                 VipMessageAlerts.onContactRemoved(requireContext(), contact.number)
+                LastPositionStore(requireContext()).remove(contact.number)
                 contacts.removeAt(position)
                 saveAndRefresh()
             }

@@ -9,6 +9,16 @@ import org.junit.Test
 class LiveMapStateFactoryTest {
 
     @Test
+    fun slowerUpdatesWaitLongerBeforeStalling() {
+        val p = LocationPoint(1, "+39", "s", 1.0, 2.0, 5f, 100_000L)
+        fun status(ageMs: Long) = LiveMapStateFactory
+            .fromPoints(listOf(p), isLive = true, nowMs = 100_000L + ageMs, intervalMs = 30_000L).status
+
+        assertEquals(LiveMapStatus.LIVE, status(89_000L))
+        assertEquals(LiveMapStatus.STALLED, status(90_000L))
+    }
+
+    @Test
     fun emptySessionWaitsForLivePoints() {
         val state = LiveMapStateFactory.fromPoints(emptyList(), isLive = true, nowMs = 0L)
 
