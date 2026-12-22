@@ -52,15 +52,21 @@ object PushProvider {
         val registered = !UnifiedPushStore(context).endpointUrl.isNullOrBlank()
         val peerPaired = PeerStore(context).get(contact.number) != null
         return when (P2pLocationReadiness.check(registered, peerPaired)) {
-            P2pBlock.NONE -> {
-                // The asked phone silently ignores a second request inside its replay-guard window.
-                val peerVersion = LastPositionStore(context).get(contact.number)?.version ?: 1
-                val waitMs = P2pSendClock.waitMs(contact.number, peerVersion, System.currentTimeMillis())
-                if (waitMs > 0) context.getString(R.string.p2p_request_wait, contact.name, (waitMs + 999) / 1000) else null
-            }
+            P2pBlock.NONE -> null
             P2pBlock.NOT_REGISTERED -> context.getString(R.string.p2p_block_not_registered)
             P2pBlock.NOT_PAIRED -> context.getString(R.string.p2p_block_not_paired)
         }
+    }
+
+    fun requestWait(context: Context, contact: VipContact, follow: Boolean): String? {
+        val peerVersion = LastPositionStore(context).get(contact.number)?.version ?: 1
+        val now = System.currentTimeMillis()
+        val waitMs = if (follow) {
+            P2pSendClock.followWaitMs(contact.number, peerVersion, now)
+        } else {
+            P2pSendClock.waitMs(contact.number, peerVersion, now)
+        }
+        return if (waitMs > 0) context.getString(R.string.p2p_request_wait, contact.name, (waitMs + 999) / 1000) else null
     }
 
     fun onLocationSharingRevoked(context: Context, number: String) {

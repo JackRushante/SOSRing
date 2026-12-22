@@ -10,6 +10,9 @@ object P2pRequestPolicy {
         return if (elapsed in 0 until interval) interval - elapsed else 0L
     }
 
+    fun waitBeforeFollowMs(lastSentAtMs: Long?, peerVersion: Int, nowMs: Long): Long =
+        if (peerVersion >= PositionPayload.VERSION) 0L else waitBeforeResendMs(lastSentAtMs, peerVersion, nowMs)
+
     fun minIntervalMs(type: String?, requesterVersion: Int): Long = when (type) {
         P2pMessageFactory.TYPE_LOC_REQUEST -> RequestRatePolicy.answerIntervalMs(requesterVersion)
         P2pMessageFactory.TYPE_LIVE_START ->

@@ -165,14 +165,13 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
 
     override fun centerOn(lat: Double, lon: Double, firstFix: Boolean) {
         val currentMap = map ?: return
-        val zoom = if (firstFix) FIRST_FIX_ZOOM else currentMap.cameraPosition.zoom
-        currentMap.animateCamera(
-            CameraUpdateFactory.newCameraPosition(
-                CameraPosition.Builder().target(LatLng(lat, lon)).zoom(zoom)
-                    .padding(0.0, insets.first.toDouble(), 0.0, insets.second.toDouble()).build()
-            ),
-            CAMERA_MS
-        )
+        val position = CameraPosition.Builder()
+            .target(LatLng(lat, lon))
+            .zoom(if (firstFix) FIRST_FIX_ZOOM else currentMap.cameraPosition.zoom)
+            .padding(0.0, insets.first.toDouble(), 0.0, insets.second.toDouble())
+            .build()
+        val update = CameraUpdateFactory.newCameraPosition(position)
+        if (firstFix) currentMap.moveCamera(update) else currentMap.animateCamera(update, CAMERA_MS)
     }
 
     private fun setupLayers(style: Style) {

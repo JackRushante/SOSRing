@@ -15,4 +15,7 @@ object P2pSendClock {
 
     fun waitMs(number: String, peerVersion: Int, nowMs: Long): Long =
         P2pRequestPolicy.waitBeforeResendMs(sentAt[PhoneUtils.normalize(number)], peerVersion, nowMs)
+
+    fun followWaitMs(number: String, peerVersion: Int, nowMs: Long): Long =
+        P2pRequestPolicy.waitBeforeFollowMs(sentAt[PhoneUtils.normalize(number)], peerVersion, nowMs)
 }

@@ -45,6 +45,12 @@ class P2pDeliveryTest {
         assertEquals(0L, P2pRequestPolicy.waitBeforeResendMs(50_000L, 1, 10_000L))
     }
 
+    @Test fun followingAnUpdatedPhoneNeedsNoWaitAfterAPositionRequest() {
+        assertEquals(0L, P2pRequestPolicy.waitBeforeFollowMs(0L, 2, 1_000L))
+        assertEquals(30_000L, P2pRequestPolicy.waitBeforeFollowMs(0L, 1, 1_000L))
+        assertEquals(0L, P2pRequestPolicy.waitBeforeFollowMs(null, 1, 1_000L))
+    }
+
     @Test
     fun askedPhoneKeepsTheOldLimitOnlyForOldVersions() {
         val request = P2pMessageFactory.TYPE_LOC_REQUEST

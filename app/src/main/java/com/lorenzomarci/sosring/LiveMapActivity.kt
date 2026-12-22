@@ -364,7 +364,7 @@ class LiveMapActivity : BaseActivity() {
     private fun requestPosition() {
         val contact = contact() ?: return
         if (!canAsk(System.currentTimeMillis())) return
-        val block = Push.locationBlock(this, contact)
+        val block = Push.locationBlock(this, contact) ?: Push.requestWait(this, contact, follow = false)
         if (block != null || !Push.requestLocation(this, contact)) {
             PositionRequests.notSent(number, block ?: getString(R.string.location_service_not_running))
         }

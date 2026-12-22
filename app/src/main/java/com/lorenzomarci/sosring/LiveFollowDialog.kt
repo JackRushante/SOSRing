@@ -15,7 +15,7 @@ object LiveFollowDialog {
             Toast.makeText(context, R.string.live_track_already_active, Toast.LENGTH_LONG).show()
             return
         }
-        val block = Push.locationBlock(context, contact)
+        val block = Push.locationBlock(context, contact) ?: Push.requestWait(context, contact, follow = true)
         if (block != null) {
             Toast.makeText(context, block, Toast.LENGTH_LONG).show()
             return

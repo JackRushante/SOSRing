@@ -14,9 +14,8 @@ object ContactPosition {
             Toast.makeText(context, block, Toast.LENGTH_LONG).show()
             return
         }
-        context.startActivity(
-            LiveMapActivity.positionIntent(context, contact.number, contact.name, requestNow = block == null)
-        )
+        val canAsk = block == null && Push.requestWait(context, contact, follow = false) == null
+        context.startActivity(LiveMapActivity.positionIntent(context, contact.number, contact.name, requestNow = canAsk))
     }
 
     fun openFollowed(context: Context, contact: VipContact): Boolean {
