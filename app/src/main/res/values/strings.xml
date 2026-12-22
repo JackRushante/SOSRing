@@ -284,6 +284,10 @@
     <string name="home_warn_action_fix">Fix</string>
     <string name="notif_service_channel_name">Call monitoring</string>
     <string name="notif_service_channel_desc">Persistent notification for the SOS Ring service</string>
+    <string name="notif_emergency_channel_name">Emergency ringtone</string>
+    <string name="notif_emergency_channel_desc">Rings for a VIP call when the phone had closed SOS Ring</string>
+    <string name="notif_emergency_title">%1$s is calling you</string>
+    <string name="notif_emergency_text">The phone had closed SOS Ring. Open it after the call.</string>
     <string name="notif_override_channel_name">Override active</string>
     <string name="notif_override_channel_desc">Notification when the ringtone is forced</string>
     <string name="notif_location_channel_name">Location sharing</string>

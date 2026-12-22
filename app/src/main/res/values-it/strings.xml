@@ -283,6 +283,10 @@
     <string name="home_warn_action_fix">Risolvi</string>
     <string name="notif_service_channel_name">Monitoraggio chiamate</string>
     <string name="notif_service_channel_desc">Notifica persistente del servizio SOS Ring</string>
+    <string name="notif_emergency_channel_name">Suoneria di emergenza</string>
+    <string name="notif_emergency_channel_desc">Suona per una chiamata VIP quando il telefono aveva chiuso SOS Ring</string>
+    <string name="notif_emergency_title">%1$s ti sta chiamando</string>
+    <string name="notif_emergency_text">Il telefono aveva chiuso SOS Ring. Riaprila dopo la chiamata.</string>
     <string name="notif_override_channel_name">Override attivo</string>
     <string name="notif_override_channel_desc">Notifica quando la suoneria viene forzata</string>
     <string name="notif_location_channel_name">Condivisione posizione</string>

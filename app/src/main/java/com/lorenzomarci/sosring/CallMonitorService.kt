@@ -37,6 +37,7 @@ class CallMonitorService : Service() {
         private const val OVERRIDE_CHANNEL_ID = "sosring_override"
         private const val OVERRIDE_NOTIFICATION_ID = 2
         private const val PERM_WARNING_NOTIFICATION_ID = 5
+        private const val ACTION_CALL_RINGING = "com.lorenzomarci.sosring.CALL_RINGING"
         private const val ACTION_MESSAGE_ALERT = "com.lorenzomarci.sosring.MESSAGE_VIP_ALERT"
         private const val EXTRA_VIP_NUMBER = "vip_number"
         private const val MESSAGE_ALERT_TIMEOUT_MS = 15_000L
@@ -47,6 +48,20 @@ class CallMonitorService : Service() {
         fun start(context: Context) {
             val intent = Intent(context, CallMonitorService::class.java)
             context.startForegroundService(intent)
+        }
+
+        fun startForCall(context: Context, number: String) {
+            startedByCall = true
+            try {
+                context.startForegroundService(
+                    Intent(context, CallMonitorService::class.java)
+                        .setAction(ACTION_CALL_RINGING)
+                        .putExtra(EXTRA_VIP_NUMBER, number)
+                )
+            } catch (e: Exception) {
+                startedByCall = false
+                throw e
+            }
         }
 
         fun stop(context: Context) {
@@ -65,6 +80,7 @@ class CallMonitorService : Service() {
             context.startForegroundService(intent)
         }
 
+        private var startedByCall = false
         private var instance: CallMonitorService? = null
         fun getInstance(): CallMonitorService? = instance
     }
@@ -128,15 +144,7 @@ class CallMonitorService : Service() {
             Log.d(TAG, "Phone state: $state, hash: $numberHash")
 
             when (state) {
-                TelephonyManager.EXTRA_STATE_RINGING -> {
-                    this@CallMonitorService.warnIfCriticalPermsMissing()
-                    if (isOverriding && overrideKind == OverrideKind.MESSAGE) restoreAudio()
-                    val vipContact = number?.let(::findVipContact)
-                    val decision = repeatCalls.onRinging(vipContact)
-                    if (decision?.shouldRing == true && vipContact != null) {
-                        overrideAudio(vipContact.number, decision)
-                    }
-                }
+                TelephonyManager.EXTRA_STATE_RINGING -> handleRinging(number)
                 TelephonyManager.EXTRA_STATE_IDLE -> {
                     repeatCalls.onIdle()
                     if (isOverriding && overrideKind == OverrideKind.CALL) {
@@ -157,13 +165,24 @@ class CallMonitorService : Service() {
         }
     }
 
+    private fun handleRinging(number: String?) {
+        warnIfCriticalPermsMissing()
+        if (isOverriding && overrideKind == OverrideKind.MESSAGE) restoreAudio()
+        val vipContact = number?.let(::findVipContact)
+        val decision = repeatCalls.onRinging(vipContact)
+        if (decision?.shouldRing == true && vipContact != null) {
+            overrideAudio(vipContact.number, decision)
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         instance = this
         prefs = PrefsManager(this)
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        repeatCalls = RepeatCallStore(this, prefs, !isCallStateIdle())
+        repeatCalls = RepeatCallStore(this, prefs, !startedByCall && !isCallStateIdle())
+        startedByCall = false
         prefs.registerChangeListener(callPreferencesListener)
 
         restoreStaleOverrideState()
@@ -198,6 +217,8 @@ class CallMonitorService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_CALL_RINGING ->
+                intent.getStringExtra(EXTRA_VIP_NUMBER)?.takeUnless { isCallStateIdle() }?.let(::handleRinging)
             ACTION_MESSAGE_ALERT ->
                 intent.getStringExtra(EXTRA_VIP_NUMBER)?.let(::overrideMessageAlert)
             ACTION_TOGGLE_OVERRIDE_SILENCE -> toggleOverrideSilence()

@@ -105,6 +105,9 @@ class PrefsManager(context: Context) {
         private const val KEY_LAST_PERM_WARNING = "last_perm_warning"
         private const val KEY_AUTO_REVOKE_WARNING_DISMISSED = "auto_revoke_warning_dismissed"
 
+        private const val KEY_FALLBACK_CALLER = "fallback_caller"
+        private const val KEY_FALLBACK_CALL_AT = "fallback_call_at"
+
         private const val KEY_OVERRIDE_ACTIVE = "override_active"
         private const val KEY_SAVED_ALARM_VOLUME = "saved_alarm_volume"
         private const val KEY_SAVED_DND_FILTER = "saved_dnd_filter"
@@ -364,6 +367,20 @@ class PrefsManager(context: Context) {
     var autoRevokeWarningDismissed: Boolean
         get() = prefs.getBoolean(KEY_AUTO_REVOKE_WARNING_DISMISSED, false)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_REVOKE_WARNING_DISMISSED, value).apply()
+
+    fun fallbackCallAt(number: String): Long? =
+        prefs.getLong(KEY_FALLBACK_CALL_AT, 0L)
+            .takeIf { it > 0L && prefs.getString(KEY_FALLBACK_CALLER, null) == PhoneUtils.normalize(number) }
+
+    fun saveFallbackCall(number: String, atMs: Long) = prefs.edit()
+        .putString(KEY_FALLBACK_CALLER, PhoneUtils.normalize(number))
+        .putLong(KEY_FALLBACK_CALL_AT, atMs)
+        .apply()
+
+    fun clearFallbackCall() = prefs.edit()
+        .remove(KEY_FALLBACK_CALLER)
+        .remove(KEY_FALLBACK_CALL_AT)
+        .apply()
 
     var overrideActive: Boolean
         get() = prefs.getBoolean(KEY_OVERRIDE_ACTIVE, false)
