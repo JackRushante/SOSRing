@@ -19,6 +19,7 @@ class BootReceiver : BroadcastReceiver() {
                 Log.i("SOSRing", "Restore (${intent.action}): restarting push engine")
                 Push.start(context)
             }
+            PushWatchdog.schedule(context)
             val muteUntil = prefs.muteUntilTimestamp
             if (muteUntil > System.currentTimeMillis()) {
                 scheduleMuteAlarm(context, muteUntil)

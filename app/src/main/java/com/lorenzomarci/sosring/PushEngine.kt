@@ -18,6 +18,12 @@ interface PushEngine {
      */
     fun heartbeat(nowMs: Long) {}
 
+    /**
+     * Chiamato da [PushWatchdog] su orologio a muro: se lo stream push tace da
+     * troppo (riconnessione persa o timer fermo in deep sleep) lo riapre.
+     */
+    fun checkStream(nowMs: Long) {}
+
     fun resubscribe()
     fun broadcastKeyRotated()
     fun stop()

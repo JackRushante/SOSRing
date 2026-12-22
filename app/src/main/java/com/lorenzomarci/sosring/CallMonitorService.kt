@@ -184,6 +184,7 @@ class CallMonitorService : Service() {
             Push.start(this)
             pushEngine = Push.engine()
         }
+        PushWatchdog.schedule(this)
 
         if (BuildConfig.UPDATE_URL.isNotBlank()) {
             updateChecker = UpdateChecker(this)
