@@ -63,6 +63,6 @@
     <string name="map_custom_help">A tile address with {z}, {x} and {y}, or the address of a MapLibre style.</string>
     <string name="map_custom_url_wrong">It must start with https:// and contain {z}, {x} and {y}, or point to a style</string>
     <string name="map_provider_privacy">The map provider sees this phone\'s internet address and the area you are looking at, never names or numbers. Keys and addresses are stored encrypted on this phone.</string>
-    <string name="map_provider_unavailable">The chosen map is not available (expired key or no internet). Showing OpenStreetMap.</string>
+    <string name="map_provider_unavailable">Chosen map not available: using OpenStreetMap</string>
     <string name="map_esri_attribution" translatable="false">Powered by Esri</string>
 </resources>

@@ -48,6 +48,7 @@ class MapLibreTrackMap(private val context: Context) : TrackMap {
 
     init {
         MapLibre.getInstance(context)
+        HttpRequestUtil.setLogEnabled(false)
         HttpRequestUtil.setPrintRequestUrlOnFailure(false)
         mapView = MapView(context)
     }

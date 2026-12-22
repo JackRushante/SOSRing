@@ -62,5 +62,5 @@
     <string name="map_custom_help">L\'indirizzo dei riquadri con {z}, {x} e {y}, oppure quello di uno stile MapLibre.</string>
     <string name="map_custom_url_wrong">Deve iniziare con https:// e contenere {z}, {x} e {y}, oppure indicare uno stile</string>
     <string name="map_provider_privacy">Il fornitore della mappa vede l\'indirizzo internet di questo telefono e la zona che guardi, mai nomi o numeri. Chiavi e indirizzi restano cifrati su questo telefono.</string>
-    <string name="map_provider_unavailable">La mappa scelta non è disponibile (chiave scaduta o niente internet). Mostro OpenStreetMap.</string>
+    <string name="map_provider_unavailable">Mappa scelta non disponibile: uso OpenStreetMap</string>
 </resources>
