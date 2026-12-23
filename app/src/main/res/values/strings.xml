@@ -340,7 +340,7 @@
     <string name="saved_contacts_title">Phonebook contacts</string>
     <string name="saved_contacts_switch">Ring for phonebook contacts too</string>
     <string name="saved_contacts_hint">When the phone is set to vibrate, every number saved in the phonebook rings, while unknown numbers only vibrate. In Silent and Do Not Disturb only VIPs ring. Volume and sound are the same as for VIP calls.</string>
-    <string name="saved_contacts_perm_needed">This option needs the Contacts permission. You can allow it in the phone settings.</string>
+    <string name="saved_contacts_perm_needed">Needs the Contacts permission (phone settings)</string>
     <string name="notif_override_contact_text">Call from a contact — ringtone activated</string>
     <string name="notif_override_contact_silenced">Call from a contact — sound silenced</string>
     <string name="call_ramp_title">Progressive volume</string>
