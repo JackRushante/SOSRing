@@ -20,6 +20,7 @@ FUNZIONALITA:
 • Avvisi messaggi VIP opzionali per WhatsApp, SMS/RCS (qualsiasi app SMS predefinita) e Telegram
 • Toggle, volume (5-100%) e suono dei messaggi separati: predefinito Android o suono assegnato al contatto VIP
 • Funziona in Silenzioso, Vibrazione E Non Disturbare
+• Opzionale: in Vibrazione squillano anche tutti i contatti in rubrica
 • Ripristino completo dopo la chiamata (incluso volume sveglia)
 • Ore silenziose e pausa temporanea bloccano sia chiamate sia messaggi
 • Sopravvive ai riavvii del telefono (auto-start)

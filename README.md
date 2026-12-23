@@ -21,6 +21,7 @@ SOS Ring solves this with a foreground service that monitors incoming calls and,
 - **Silence / Resume** action in the VIP call notification; the ringtone also silences automatically when Android exposes the volume-key change
 - Choose to sound from the first call or only from the second call within 3, 5, or 10 minutes, with exceptions for individual VIP numbers
 - Optional volume doubling on subsequent calls when the configured call volume is below 50%, up to 100% (instant volume only)
+- Optionally ring for **every phonebook contact while the phone is set to vibrate**, so unknown numbers only vibrate (off by default; see below)
 - Works in **Silent**, **Vibrate**, AND **Do Not Disturb** mode
 - Full state restore after each alert (ringer mode, all volumes including alarm, DND)
 - Temporary mute timer (1-12 hours) and Quiet Hours apply to both calls and messages
@@ -42,6 +43,18 @@ Messages retain their separate settings and never advance the call counter. Thei
 
 Pending call sequences are stored locally as hashed VIP-number identifiers, monotonic start times and capped counts. They are only valid for the selected window, are not included in configuration exports, and do not survive reboot. If the app restarts during a call whose outcome is unknown, that sequence is discarded conservatively.
 
+## Ringing for phonebook contacts
+
+Open **Settings → Phonebook contacts** and turn on **Ring for phonebook contacts too**. It is off by default. The phone's own mode then decides who can be heard:
+
+| Phone set to | VIP | Saved contact | Unknown number |
+|---|---|---|---|
+| Ring | rings | rings | rings |
+| Vibrate | rings | rings | vibrates |
+| Silent or Do Not Disturb | rings | does not ring | does not ring |
+
+Saved contacts ring from the first call, with the same sound and volume as VIP calls. A VIP who is also in the phonebook keeps the VIP rules. Pausing monitoring and Quiet Hours apply here too. Hidden numbers never ring, and only cellular calls count, not calls made with WhatsApp or other apps. The caller is looked up in the phonebook on the phone; nothing is stored or sent.
+
 ## Location sharing (optional, peer-to-peer)
 
 Entirely optional and off by default. It uses **UnifiedPush** as the transport, so there is **no SOS Ring server**: you pick a UnifiedPush distributor app (for example [ntfy](https://f-droid.org/packages/io.heckel.ntfy/)), and it relays only encrypted data.
@@ -60,7 +73,7 @@ Entirely optional and off by default. It uses **UnifiedPush** as the transport, 
 |---|---|
 | `READ_PHONE_STATE` | Detect incoming calls |
 | `READ_CALL_LOG` | Get the caller's number |
-| `READ_CONTACTS` | Pick VIP contacts from the phonebook |
+| `READ_CONTACTS` | Pick VIP contacts from the phonebook; if you turn it on, recognise saved contacts so they ring in vibrate mode |
 | Notification access | Identify paired direct conversations from WhatsApp, the SMS app, and Telegram; message text is processed transiently and never stored |
 | `ACCESS_NOTIFICATION_POLICY` | Override Do Not Disturb |
 | `MODIFY_AUDIO_SETTINGS` | Change ringer mode and volume |

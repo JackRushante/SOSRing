@@ -20,6 +20,7 @@ FEATURES:
 • Optional VIP message alerts for WhatsApp, SMS/RCS (any default SMS app) and Telegram
 • Separate message sound toggle, volume (5-100%), and Android default or VIP contact sound
 • Works in Silent, Vibrate, AND Do Not Disturb mode
+• Optional: in Vibrate mode all phonebook contacts ring too
 • Full state restore after call (including alarm volume)
 • Quiet Hours and the temporary mute timer stop both call and message overrides
 • Survives phone reboots (auto-start)
