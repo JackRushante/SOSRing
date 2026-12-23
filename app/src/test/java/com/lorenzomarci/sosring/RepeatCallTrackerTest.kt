@@ -180,4 +180,49 @@ class RepeatCallTrackerTest {
         }
         assertEquals(CallAlertDecision(true, 25), RepeatCallPolicy.decide(CallAlertMode.FIRST, 4, 25, false))
     }
+
+    @Test fun savedContactRingsOncePerCall() {
+        val t = RepeatCallTracker()
+        assertNull(ring(t, 0, null))
+        assertTrue(t.claimSavedContact())
+        assertNull(ring(t, 1, null))
+        assertFalse(t.claimSavedContact())
+        t.onIdle()
+        assertNull(ring(t, 20_000, null))
+        assertTrue(t.claimSavedContact())
+    }
+
+    @Test fun savedContactWaitingDuringAConversationDoesNotRing() {
+        val t = RepeatCallTracker()
+        ring(t, 0, null)
+        t.onAnswered()
+        ring(t, 1_000, null)
+        assertFalse(t.claimSavedContact())
+    }
+
+    @Test fun savedContactDoesNotRingOverAVipCall() {
+        val t = RepeatCallTracker()
+        ring(t, 0)
+        assertNull(ring(t, 1, null))
+        assertFalse(t.claimSavedContact())
+    }
+
+    @Test fun savedContactIsNotClaimedWithoutARingingCall() = assertFalse(RepeatCallTracker().claimSavedContact())
+
+    @Test fun savedContactLeavesTheVipCountUntouched() {
+        val t = RepeatCallTracker()
+        assertFalse(ring(t, 0)!!.shouldRing)
+        t.onIdle()
+        ring(t, 10_000, null)
+        assertTrue(t.claimSavedContact())
+        t.onIdle()
+        assertTrue(ring(t, 20_000)!!.shouldRing)
+    }
+
+    @Test fun changingASettingDoesNotRearmASavedContactCall() {
+        val t = RepeatCallTracker()
+        ring(t, 0, null)
+        t.resetHistory()
+        assertFalse(t.claimSavedContact())
+    }
 }

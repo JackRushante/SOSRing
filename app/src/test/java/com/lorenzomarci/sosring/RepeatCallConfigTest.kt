@@ -35,4 +35,10 @@ class RepeatCallConfigTest {
         assertTrue(QuietHoursPolicy.wasQuietBetween(rules, start, start + 180_000))
         assertFalse(QuietHoursPolicy.wasQuietBetween(rules, start + 120_000, start + 180_000))
     }
+
+    @Test fun savedContactOptionSurvivesABackupAndStaysOffInOlderOnes() {
+        val old = ConfigExporter.import("{}")!!
+        assertFalse(old.ringSavedContacts)
+        assertTrue(ConfigExporter.import(ConfigExporter.export(old.copy(ringSavedContacts = true)))!!.ringSavedContacts)
+    }
 }

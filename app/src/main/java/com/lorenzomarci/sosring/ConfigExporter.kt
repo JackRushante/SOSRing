@@ -22,7 +22,8 @@ data class AppConfig(
     val repeatCallWindowMinutes: Int = 5,
     val escalateCallVolume: Boolean = false,
     val callRampEnabled: Boolean? = null,
-    val callRamp: CallVolumeRamp? = null
+    val callRamp: CallVolumeRamp? = null,
+    val ringSavedContacts: Boolean = false
 )
 
 object ConfigExporter {
