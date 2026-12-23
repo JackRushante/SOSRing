@@ -1,0 +1,2 @@
+New option: ring for every phonebook contact while the phone is set to vibrate, so unknown numbers only vibrate. Off by default, in Settings under Phonebook contacts.
+In Silent and Do Not Disturb only VIPs ring, as before.

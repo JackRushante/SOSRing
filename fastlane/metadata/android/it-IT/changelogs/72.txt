@@ -1,0 +1,2 @@
+Nuova opzione: con il telefono in vibrazione squillano tutti i contatti in rubrica, gli sconosciuti vibrano soltanto. Spenta di default, in Impostazioni alla voce Contatti in rubrica.
+In silenzioso e in Non disturbare squillano solo i VIP, come prima.
