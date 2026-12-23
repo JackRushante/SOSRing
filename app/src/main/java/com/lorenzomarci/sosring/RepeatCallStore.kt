@@ -58,6 +58,7 @@ class RepeatCallStore(
         prefs.saveUnansweredCall(contact.number, FallbackRingPolicy.firstCallAt(savedAt, checkedWall, windowMs))
     }
 
+    fun claimSavedContact(): Boolean = tracker.claimSavedContact().also { save() }
     fun onAnswered() { checkGates(); prefs.clearUnansweredCall(); tracker.onAnswered(); save() }
     fun onIdle() { checkGates(); tracker.onIdle(); save() }
     fun reset() { prefs.clearUnansweredCall(); tracker.resetHistory(); save() }

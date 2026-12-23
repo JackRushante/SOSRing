@@ -336,6 +336,12 @@
     <string name="call_escalate_high_volume">Si applica solo con volume chiamate configurato sotto il 50%. Abbassa il volume chiamate per usare la progressione.</string>
     <string name="call_escalate_preview">Se attivo: %1$d%% → %2$d%% → 100%%, dalla prima chiamata autorizzata a suonare. Il volume sveglia originale viene ripristinato al termine.</string>
     <string name="call_mode_help">Contano solo telefonate cellulari distinte dallo stesso numero VIP. L\'intervallo parte dalla prima chiamata; rispondere azzera il conteggio. La prima chiamata mantiene le normali impostazioni audio del telefono. Pausa e ore silenziose bloccano tutti gli avvisi forzati e azzerano il conteggio. I messaggi mantengono la loro impostazione audio separata. Dalla scheda di ogni contatto puoi scegliere una regola diversa da quella generale.</string>
+    <string name="saved_contacts_title">Contatti in rubrica</string>
+    <string name="saved_contacts_switch">Fai squillare anche i contatti della rubrica</string>
+    <string name="saved_contacts_hint">Con il telefono in vibrazione squillano tutti i numeri salvati in rubrica, mentre gli sconosciuti vibrano soltanto. In silenzioso e in Non disturbare squillano solo i VIP. Volume e suono sono gli stessi delle chiamate VIP.</string>
+    <string name="saved_contacts_perm_needed">Per questa opzione serve il permesso Contatti. Puoi concederlo dalle impostazioni del telefono.</string>
+    <string name="notif_override_contact_text">Chiamata da un contatto — suoneria attivata</string>
+    <string name="notif_override_contact_silenced">Chiamata da un contatto — audio silenziato</string>
     <string name="call_ramp_title">Volume progressivo</string>
     <string name="call_ramp_hint">Parte dal primo valore e sale fino al secondo in %1$d secondi. La vibrazione parte subito.</string>
     <string name="call_ramp_value">%1$d%% → %2$d%%</string>

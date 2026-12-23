@@ -56,7 +56,8 @@ object ConfigExporter {
         repeatCallWindowMinutes: Int = 5,
         escalateCallVolume: Boolean = false,
         callRampEnabled: Boolean? = null,
-        callRamp: CallVolumeRamp? = null
+        callRamp: CallVolumeRamp? = null,
+        ringSavedContacts: Boolean = false
     ): AppConfig = AppConfig(
         version = CURRENT_VERSION,
         exportedAt = System.currentTimeMillis(),
@@ -76,7 +77,8 @@ object ConfigExporter {
         repeatCallWindowMinutes = repeatCallWindowMinutes,
         escalateCallVolume = escalateCallVolume,
         callRampEnabled = callRampEnabled,
-        callRamp = callRamp
+        callRamp = callRamp,
+        ringSavedContacts = ringSavedContacts
     )
 
     fun export(config: AppConfig): String {
@@ -121,6 +123,7 @@ object ConfigExporter {
                 put("callRampStartPercent", it.startPercent)
                 put("callRampEndPercent", it.endPercent)
             }
+            put("ringSavedContacts", config.ringSavedContacts)
             put("contacts", contactsArr)
             put("quietRules", rulesArr)
         }
@@ -220,7 +223,8 @@ object ConfigExporter {
                 callRamp = if (root.has("callRampEnabled")) CallVolumeRampPolicy.normalize(
                     root.optInt("callRampStartPercent", CallVolumeRampPolicy.DEFAULT_START_PERCENT),
                     root.optInt("callRampEndPercent", CallVolumeRampPolicy.DEFAULT_END_PERCENT)
-                ) else null
+                ) else null,
+                ringSavedContacts = root.optBoolean("ringSavedContacts", false)
             )
         } catch (e: Exception) {
             null

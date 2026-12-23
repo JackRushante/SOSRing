@@ -66,7 +66,11 @@ class RepeatCallTracker {
         if (!busy && key !in history) history[key] = Attempt(startedAt, 1)
     }
 
-    fun claimSavedContact(): Boolean = false
+    fun claimSavedContact(): Boolean {
+        if (!ringing || claimed) return false
+        claimed = true
+        return true
+    }
 
     fun onAnswered() {
         activeKey?.let(history::remove)

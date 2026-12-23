@@ -1,7 +1,9 @@
 package com.lorenzomarci.sosring
 
+import android.Manifest
 import android.content.res.ColorStateList
 import android.content.DialogInterface
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -13,6 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -42,6 +45,16 @@ class SettingsFragment : Fragment() {
         if (uri != null) importConfig(uri)
     }
 
+    private val contactsPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        prefs.ringSavedContacts = granted
+        if (!granted) {
+            Toast.makeText(requireContext(), getString(R.string.saved_contacts_perm_needed), Toast.LENGTH_LONG).show()
+        }
+        if (_binding != null) bindSavedContacts()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
         return binding.root
@@ -53,6 +66,7 @@ class SettingsFragment : Fragment() {
         setupAppearance()
         setupVolumeSlider()
         CallAlertSettingsUi.bind(binding.callAlertSettings.root, prefs)
+        bindSavedContacts()
         setupSoundType()
         setupMessageAlerts()
         setupQuietHours()
@@ -153,6 +167,24 @@ class SettingsFragment : Fragment() {
         binding.tvCallRampHint.visibility = if (rampEnabled) View.VISIBLE else View.GONE
         binding.sliderCallRamp.visibility = if (rampEnabled) View.VISIBLE else View.GONE
         binding.sliderVolume.visibility = if (rampEnabled) View.GONE else View.VISIBLE
+    }
+
+    private fun hasContactsPermission(): Boolean =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun bindSavedContacts() {
+        binding.switchSavedContacts.setOnCheckedChangeListener(null)
+        binding.switchSavedContacts.isChecked = prefs.ringSavedContacts && hasContactsPermission()
+        binding.switchSavedContacts.setOnCheckedChangeListener { _, enabled -> setRingSavedContacts(enabled) }
+    }
+
+    private fun setRingSavedContacts(enabled: Boolean) {
+        if (enabled && !hasContactsPermission()) {
+            contactsPermissionLauncher.launch(Manifest.permission.READ_CONTACTS)
+        } else {
+            prefs.ringSavedContacts = enabled
+        }
     }
 
     private fun setupSoundType() {
@@ -347,7 +379,8 @@ class SettingsFragment : Fragment() {
                 repeatCallWindowMinutes = prefs.repeatCallWindowMinutes,
                 escalateCallVolume = prefs.escalateCallVolume,
                 callRampEnabled = prefs.callRampEnabled,
-                callRamp = prefs.callRamp
+                callRamp = prefs.callRamp,
+                ringSavedContacts = prefs.ringSavedContacts
             )
             val envelope = ConfigCrypto.encrypt(ConfigExporter.export(config), password)
             requireContext().contentResolver.openOutputStream(uri)?.use { os ->
@@ -467,6 +500,8 @@ class SettingsFragment : Fragment() {
         if (config.callRampEnabled != null) prefs.callRampPromptPending = false
         bindCallVolume()
         CallAlertSettingsUi.bind(binding.callAlertSettings.root, prefs)
+        setRingSavedContacts(config.ringSavedContacts)
+        bindSavedContacts()
         prefs.saveContacts(config.contacts)
         LastPositionStore(requireContext()).keepOnly(config.contacts.map { it.number })
         prefs.saveQuietRules(config.quietRules)

@@ -337,6 +337,12 @@
     <string name="call_escalate_high_volume">Applies only when the configured call volume is below 50%. Lower the call volume to enable the progression.</string>
     <string name="call_escalate_preview">When enabled: %1$d%% → %2$d%% → 100%%, starting from the first call allowed to sound. The original alarm volume is restored afterwards.</string>
     <string name="call_mode_help">Only separate cellular calls from the same VIP number count. The window starts with the first call; answering resets it. The first call keeps the normal phone sound settings. Pauses and Quiet Hours block all overrides and reset the count. Messages keep their separate sound setting. Each VIP can override the general call rule from its page.</string>
+    <string name="saved_contacts_title">Phonebook contacts</string>
+    <string name="saved_contacts_switch">Ring for phonebook contacts too</string>
+    <string name="saved_contacts_hint">When the phone is set to vibrate, every number saved in the phonebook rings, while unknown numbers only vibrate. In Silent and Do Not Disturb only VIPs ring. Volume and sound are the same as for VIP calls.</string>
+    <string name="saved_contacts_perm_needed">This option needs the Contacts permission. You can allow it in the phone settings.</string>
+    <string name="notif_override_contact_text">Call from a contact — ringtone activated</string>
+    <string name="notif_override_contact_silenced">Call from a contact — sound silenced</string>
     <string name="call_ramp_title">Progressive volume</string>
     <string name="call_ramp_hint">Starts at the first value and rises to the second in %1$d seconds. Vibration starts right away.</string>
     <string name="call_ramp_value">%1$d%% → %2$d%%</string>

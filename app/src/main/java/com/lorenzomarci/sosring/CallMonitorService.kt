@@ -117,6 +117,7 @@ class CallMonitorService : Service() {
     private var mediaPlayer: MediaPlayer? = null
     private var vibrator: Vibrator? = null
     private var overrideSilenced = false
+    private var overrideForSavedContact = false
     private var overrideGain = 1f
     private var overrideVolumeMonitor: Runnable? = null
 
@@ -168,11 +169,21 @@ class CallMonitorService : Service() {
 
     private fun handleRinging(number: String?) {
         warnIfCriticalPermsMissing()
-        if (isOverriding && overrideKind == OverrideKind.MESSAGE) restoreAudio()
+        val interruptionFilter = if (isOverriding && overrideKind == OverrideKind.MESSAGE) {
+            savedDndFilter.also { restoreAudio() }
+        } else {
+            notificationManager.currentInterruptionFilter
+        }
         val vipContact = number?.let(::findVipContact)
         val decision = repeatCalls.onRinging(vipContact)
-        if (decision?.shouldRing == true && vipContact != null) {
-            overrideAudio(vipContact.number, decision)
+        if (vipContact != null) {
+            if (decision?.shouldRing == true) overrideAudio(vipContact.number, decision.volumePercent)
+            return
+        }
+        if (number != null && SavedContacts.nameToRing(this, prefs, number, interruptionFilter) != null &&
+            repeatCalls.claimSavedContact()
+        ) {
+            overrideAudio(number, prefs.volumePercent, savedContact = true)
         }
     }
 
@@ -345,15 +356,15 @@ class CallMonitorService : Service() {
     }
 
     @Suppress("DEPRECATION")
-    private fun overrideAudio(number: String, decision: CallAlertDecision) {
+    private fun overrideAudio(number: String, volumePercent: Int, savedContact: Boolean = false) {
         val ramp = prefs.callRamp.takeIf { prefs.callRampEnabled }
-        if (!beginAudioOverride(number, OverrideKind.CALL, ramp?.endPercent ?: decision.volumePercent)) return
+        if (!beginAudioOverride(number, OverrideKind.CALL, ramp?.endPercent ?: volumePercent)) return
+        overrideForSavedContact = savedContact
 
         startOverrideSound(ramp?.let(::buildRampCurve))
         startOverrideVolumeMonitor()
 
-        // Start vibration
-        startVibration()
+        if (!savedContact) startVibration()
         notificationManager.notify(OVERRIDE_NOTIFICATION_ID, buildOverrideNotification())
     }
 
@@ -514,7 +525,7 @@ class CallMonitorService : Service() {
             Log.w(TAG, "Cannot mute override player: ${e.message}")
         }
         stopVibrationOnly()
-        Log.i(TAG, "VIP override silenced")
+        Log.i(TAG, "Call override silenced")
     }
 
     private fun restoreOverrideSound() {
@@ -525,8 +536,8 @@ class CallMonitorService : Service() {
         } catch (e: IllegalStateException) {
             Log.w(TAG, "Cannot restore override player: ${e.message}")
         }
-        startVibration()
-        Log.i(TAG, "VIP override sound restored")
+        if (!overrideForSavedContact) startVibration()
+        Log.i(TAG, "Call override sound restored")
     }
 
     private fun scheduleAlertGateCheck() {
@@ -745,6 +756,7 @@ class CallMonitorService : Service() {
         isOverriding = false
         overrideKind = null
         overrideSilenced = false
+        overrideForSavedContact = false
         overrideGain = 1f
         prefs.overrideActive = false
         notificationManager.cancel(OVERRIDE_NOTIFICATION_ID)
@@ -815,7 +827,12 @@ class CallMonitorService : Service() {
             .setContentTitle(getString(R.string.notif_override_title))
             .setContentText(
                 getString(
-                    if (overrideSilenced) R.string.notif_override_silenced else R.string.notif_override_text
+                    when {
+                        overrideForSavedContact && overrideSilenced -> R.string.notif_override_contact_silenced
+                        overrideForSavedContact -> R.string.notif_override_contact_text
+                        overrideSilenced -> R.string.notif_override_silenced
+                        else -> R.string.notif_override_text
+                    }
                 )
             )
             .setSmallIcon(R.drawable.ic_notification_sos)

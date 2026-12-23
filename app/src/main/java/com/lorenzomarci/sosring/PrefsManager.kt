@@ -171,6 +171,10 @@ class PrefsManager(context: Context) {
         get() = prefs.getBoolean("escalate_call_volume", false)
         set(value) = setCallPreference("escalate_call_volume", value)
 
+    var ringSavedContacts: Boolean
+        get() = prefs.getBoolean("ring_saved_contacts", false)
+        set(value) = setCallPreference("ring_saved_contacts", value)
+
     var callRampEnabled: Boolean
         get() = prefs.getBoolean(KEY_CALL_RAMP_ENABLED, false)
         set(value) = setCallPreference(KEY_CALL_RAMP_ENABLED, value)

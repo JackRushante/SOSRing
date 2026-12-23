@@ -18,7 +18,7 @@ object EmergencyRinger {
     private const val NOTIFICATION_ID = 2
     private val VIBRATION = longArrayOf(0, 500, 500)
 
-    fun ring(context: Context, contact: VipContact) {
+    fun ring(context: Context, callerName: String) {
         val prefs = PrefsManager(context)
         val audio = context.getSystemService(AudioManager::class.java)
         val notifications = context.getSystemService(NotificationManager::class.java)
@@ -42,7 +42,7 @@ object EmergencyRinger {
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
             audio.setStreamVolume(AudioManager.STREAM_ALARM, AlertVolumePolicy.targetStreamVolume(max, percent), 0)
             createChannel(context, notifications)
-            notifications.notify(NOTIFICATION_ID, buildNotification(context, contact))
+            notifications.notify(NOTIFICATION_ID, buildNotification(context, callerName))
             Log.w(TAG, "Service start denied: ringing through the system notification")
         } catch (e: SecurityException) {
             Log.e(TAG, "Cannot ring without the service: ${e.message}")
@@ -87,7 +87,7 @@ object EmergencyRinger {
         notifications.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(context: Context, contact: VipContact): Notification {
+    private fun buildNotification(context: Context, callerName: String): Notification {
         val openIntent = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java),
@@ -95,7 +95,7 @@ object EmergencyRinger {
         )
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_sos)
-            .setContentTitle(context.getString(R.string.notif_emergency_title, contact.name))
+            .setContentTitle(context.getString(R.string.notif_emergency_title, callerName))
             .setContentText(context.getString(R.string.notif_emergency_text))
             .setCategory(NotificationCompat.CATEGORY_CALL)
             .setPriority(NotificationCompat.PRIORITY_HIGH)

@@ -39,7 +39,11 @@ class PhoneStateReceiver : BroadcastReceiver() {
         } catch (e: Exception) {
             Log.e(TAG, "Service start denied: ${e.message}")
         }
-        val contact = prefs.findVipContact(number) ?: return
+        val contact = prefs.findVipContact(number)
+        if (contact == null) {
+            SavedContacts.nameToRing(context, prefs, number)?.let { EmergencyRinger.ring(context, it) }
+            return
+        }
         if (!AlertGatePolicy.allowsCall(prefs.isServiceEnabled, prefs.isMuted, prefs.isInQuietPeriod())) return
         val mode = contact.callAlertMode.takeUnless { it == CallAlertMode.INHERIT } ?: prefs.callAlertMode
         val now = System.currentTimeMillis()
@@ -47,7 +51,7 @@ class PhoneStateReceiver : BroadcastReceiver() {
         val savedAt = prefs.unansweredCallAt(contact.number)
         prefs.saveUnansweredCall(contact.number, FallbackRingPolicy.firstCallAt(savedAt, now, windowMs))
         if (FallbackRingPolicy.shouldRing(mode, savedAt?.let { now - it }, windowMs)) {
-            EmergencyRinger.ring(context, contact)
+            EmergencyRinger.ring(context, contact.name)
         }
     }
 
