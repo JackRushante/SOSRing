@@ -1,0 +1,1 @@
+Corretto: la notifica di SOS Ring resta chiusa quando la scorri via. Il monitoraggio continua.
