@@ -1,0 +1,2 @@
+New: Respect Do Not Disturb, a setting that is off by default. When it is on, VIP calls and messages stay silent while Do Not Disturb is on.
+Fixed: the Fix button on the battery warning now asks for the exemption for SOS Ring itself.
