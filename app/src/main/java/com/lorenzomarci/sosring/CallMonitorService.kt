@@ -372,6 +372,9 @@ class CallMonitorService : Service() {
 
         if (!savedContact) startVibration()
         notificationManager.notify(OVERRIDE_NOTIFICATION_ID, buildOverrideNotification())
+        CallScreen.bringUp(this, overrideHandler, interruptionFilter) {
+            isOverriding && overrideKind == OverrideKind.CALL && !overrideSilenced
+        }
     }
 
     private fun overrideMessageAlert(number: String) {

@@ -9,6 +9,8 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.RingtoneManager
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
 
@@ -36,6 +38,7 @@ object EmergencyRinger {
         ) return
 
         val currentFilter = notifications.currentInterruptionFilter
+        val realFilter = OverrideStatePolicy.dndFilter(prefs.overrideActive, prefs.savedDndFilter, currentFilter)
         val liftDnd = notifications.isNotificationPolicyAccessGranted &&
             AlarmStream.blockedByDnd(notifications, currentFilter)
         val fresh = !prefs.overrideActive
@@ -58,6 +61,10 @@ object EmergencyRinger {
             createChannel(context, notifications)
             notifications.notify(NOTIFICATION_ID, buildNotification(context, callerName))
             Log.w(TAG, "Service start denied: ringing through the system notification")
+            val appContext = context.applicationContext
+            CallScreen.bringUp(appContext, Handler(Looper.getMainLooper()), realFilter) {
+                PrefsManager(appContext).overrideActive
+            }
         } catch (e: SecurityException) {
             Log.e(TAG, "Cannot ring without the service: ${e.message}")
         }
