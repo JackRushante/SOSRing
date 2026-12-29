@@ -41,4 +41,10 @@ class RepeatCallConfigTest {
         assertFalse(old.ringSavedContacts)
         assertTrue(ConfigExporter.import(ConfigExporter.export(old.copy(ringSavedContacts = true)))!!.ringSavedContacts)
     }
+
+    @Test fun respectDndSurvivesABackupAndStaysOffInOlderOnes() {
+        val old = ConfigExporter.import("{}")!!
+        assertFalse(old.respectDnd)
+        assertTrue(ConfigExporter.import(ConfigExporter.export(old.copy(respectDnd = true)))!!.respectDnd)
+    }
 }

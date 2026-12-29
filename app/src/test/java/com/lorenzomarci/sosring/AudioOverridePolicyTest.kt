@@ -16,7 +16,8 @@ class AudioOverridePolicyTest {
             AudioOverridePolicy.shouldOverride(
                 ringerMode = AudioManager.RINGER_MODE_NORMAL,
                 ringStreamVolume = DEFAULT_VOLUME,
-                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_PRIORITY
+                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+                respectDnd = false
             )
         )
     }
@@ -27,7 +28,8 @@ class AudioOverridePolicyTest {
             AudioOverridePolicy.shouldOverride(
                 ringerMode = AudioManager.RINGER_MODE_NORMAL,
                 ringStreamVolume = DEFAULT_VOLUME,
-                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL
+                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL,
+                respectDnd = false
             )
         )
     }
@@ -38,14 +40,16 @@ class AudioOverridePolicyTest {
             AudioOverridePolicy.shouldOverride(
                 ringerMode = AudioManager.RINGER_MODE_SILENT,
                 ringStreamVolume = DEFAULT_VOLUME,
-                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL
+                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL,
+                respectDnd = false
             )
         )
         assertTrue(
             AudioOverridePolicy.shouldOverride(
                 ringerMode = AudioManager.RINGER_MODE_VIBRATE,
                 ringStreamVolume = DEFAULT_VOLUME,
-                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL
+                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL,
+                respectDnd = false
             )
         )
     }
@@ -56,7 +60,8 @@ class AudioOverridePolicyTest {
             AudioOverridePolicy.shouldOverride(
                 ringerMode = AudioManager.RINGER_MODE_NORMAL,
                 ringStreamVolume = 0,
-                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL
+                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_ALL,
+                respectDnd = false
             )
         )
     }
@@ -67,7 +72,47 @@ class AudioOverridePolicyTest {
             AudioOverridePolicy.shouldOverride(
                 ringerMode = AudioManager.RINGER_MODE_NORMAL,
                 ringStreamVolume = DEFAULT_VOLUME,
-                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+                interruptionFilter = NotificationManager.INTERRUPTION_FILTER_UNKNOWN,
+                respectDnd = false
+            )
+        )
+    }
+
+    @Test
+    fun respectingDndKeepsThePhoneSilentInEveryRingerMode() {
+        listOf(
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+            NotificationManager.INTERRUPTION_FILTER_ALARMS,
+            NotificationManager.INTERRUPTION_FILTER_NONE,
+            NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+        ).forEach { filter ->
+            listOf(
+                AudioManager.RINGER_MODE_SILENT,
+                AudioManager.RINGER_MODE_VIBRATE,
+                AudioManager.RINGER_MODE_NORMAL
+            ).forEach { mode ->
+                assertFalse(AudioOverridePolicy.shouldOverride(mode, DEFAULT_VOLUME, filter, respectDnd = true))
+                assertFalse(AudioOverridePolicy.shouldOverride(mode, 0, filter, respectDnd = true))
+            }
+        }
+    }
+
+    @Test
+    fun respectingDndStillOverridesAQuietPhoneWhileDndIsOff() {
+        val all = NotificationManager.INTERRUPTION_FILTER_ALL
+        assertTrue(AudioOverridePolicy.shouldOverride(AudioManager.RINGER_MODE_SILENT, 0, all, respectDnd = true))
+        assertTrue(AudioOverridePolicy.shouldOverride(AudioManager.RINGER_MODE_VIBRATE, 0, all, respectDnd = true))
+        assertTrue(AudioOverridePolicy.shouldOverride(AudioManager.RINGER_MODE_NORMAL, 0, all, respectDnd = true))
+    }
+
+    @Test
+    fun respectingDndLeavesAnAudiblePhoneAlone() {
+        assertFalse(
+            AudioOverridePolicy.shouldOverride(
+                AudioManager.RINGER_MODE_NORMAL,
+                DEFAULT_VOLUME,
+                NotificationManager.INTERRUPTION_FILTER_ALL,
+                respectDnd = true
             )
         )
     }
