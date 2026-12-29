@@ -61,14 +61,36 @@ class OverrideStatePolicyTest {
     }
 
     @Test
-    fun restoreAlwaysPutsDndBackWhenTheOptionIsOff() {
-        assertTrue(OverrideStatePolicy.shouldRestoreDnd(false, NotificationManager.INTERRUPTION_FILTER_ALL))
-        assertTrue(OverrideStatePolicy.shouldRestoreDnd(false, NotificationManager.INTERRUPTION_FILTER_PRIORITY))
+    fun aMutedAlarmStreamIsNeverTakenAsTheUsersVolume() {
+        val unknown = OverrideStatePolicy.UNKNOWN_VOLUME
+        assertEquals(unknown, OverrideStatePolicy.volumeToSave(volume = 0, muted = true, minVolume = 1))
+        assertEquals(unknown, OverrideStatePolicy.volumeToSave(volume = 0, muted = false, minVolume = 1))
+        assertEquals(unknown, OverrideStatePolicy.volumeToSave(volume = 0, muted = true, minVolume = 0))
+        assertEquals(unknown, OverrideStatePolicy.volumeToSave(volume = 5, muted = true, minVolume = 1))
     }
 
     @Test
-    fun restoreNeverTurnsOffADndItDidNotOverride() {
-        assertFalse(OverrideStatePolicy.shouldRestoreDnd(true, NotificationManager.INTERRUPTION_FILTER_ALL))
-        assertTrue(OverrideStatePolicy.shouldRestoreDnd(true, NotificationManager.INTERRUPTION_FILTER_PRIORITY))
+    fun aVolumeTheUserReallySetIsKeptEvenAtTheMinimum() {
+        assertEquals(1, OverrideStatePolicy.volumeToSave(volume = 1, muted = false, minVolume = 1))
+        assertEquals(0, OverrideStatePolicy.volumeToSave(volume = 0, muted = false, minVolume = 0))
+        assertEquals(6, OverrideStatePolicy.volumeToSave(volume = 6, muted = false, minVolume = 1))
+        assertTrue(OverrideStatePolicy.shouldRestoreVolume(savedVolume = 1, minVolume = 1))
+        assertTrue(OverrideStatePolicy.shouldRestoreVolume(savedVolume = 0, minVolume = 0))
+    }
+
+    @Test
+    fun aSavedVolumeThatCannotBeTheUsersIsNotRestored() {
+        val unknown = OverrideStatePolicy.UNKNOWN_VOLUME
+        assertFalse(OverrideStatePolicy.shouldRestoreVolume(savedVolume = unknown, minVolume = 1))
+        assertFalse(OverrideStatePolicy.shouldRestoreVolume(savedVolume = unknown, minVolume = 0))
+        assertFalse(OverrideStatePolicy.shouldRestoreVolume(savedVolume = 0, minVolume = 1))
+    }
+
+    @Test
+    fun restorePutsBackOnlyADndTheAppLifted() {
+        assertFalse(OverrideStatePolicy.shouldRestoreDnd(NotificationManager.INTERRUPTION_FILTER_ALL))
+        assertTrue(OverrideStatePolicy.shouldRestoreDnd(NotificationManager.INTERRUPTION_FILTER_PRIORITY))
+        assertTrue(OverrideStatePolicy.shouldRestoreDnd(NotificationManager.INTERRUPTION_FILTER_ALARMS))
+        assertTrue(OverrideStatePolicy.shouldRestoreDnd(NotificationManager.INTERRUPTION_FILTER_NONE))
     }
 }
