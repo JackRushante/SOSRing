@@ -10,7 +10,7 @@ COME FUNZIONA:
 • Al termine dell'avviso il telefono torna esattamente allo stato precedente — silenzioso, DND, volumi, tutto
 
 PERCHE QUESTA APP ESISTE:
-Android 14+ ha rimosso le eccezioni DND per contatto. Non esiste un modo nativo per far squillare il telefono per contatti specifici. Google blocca READ_CALL_LOG sul Play Store, quindi questo tipo di app non puo essere pubblicata li. SOS Ring e gratuita, open source, e funziona dove le altre non possono.
+Android 14+ ha rimosso le eccezioni DND per contatto. Non esiste un modo nativo per far squillare il telefono per contatti specifici. Google blocca READ_CALL_LOG sul Play Store, quindi questo tipo di app non puo essere pubblicata li. SOS Ring e gratuita e open source.
 
 FUNZIONALITA:
 • Scegli contatti VIP dalla rubrica o inseriscili manualmente; per i contatti con più numeri puoi selezionarne uno, alcuni o tutti
@@ -19,7 +19,7 @@ FUNZIONALITA:
 • Raddoppio opzionale del volume fra chiamate successive se il volume base è inferiore al 50%, fino al 100%
 • Avvisi messaggi VIP opzionali per WhatsApp, SMS/RCS (qualsiasi app SMS predefinita) e Telegram
 • Toggle, volume (5-100%) e suono dei messaggi separati: predefinito Android o suono assegnato al contatto VIP
-• Funziona in Silenzioso, Vibrazione E Non Disturbare
+• Funziona in Silenzioso, Vibrazione E Non Disturbare; a scelta rispetta Non disturbare
 • Opzionale: in Vibrazione squillano anche tutti i contatti in rubrica
 • Ripristino completo dopo la chiamata (incluso volume sveglia)
 • Ore silenziose e pausa temporanea bloccano sia chiamate sia messaggi

@@ -2,7 +2,7 @@
 
 **Make calls and messages from VIP contacts audible even in Silent / Vibrate / Do Not Disturb mode.**
 
-SOS Ring is a FOSS Android app that overrides Silent, Vibrate, and Do Not Disturb when you receive a call or supported direct message from a whitelisted VIP contact. After the alert ends, your phone is restored to its exact previous state.
+SOS Ring is a FOSS Android app that overrides Silent, Vibrate, and Do Not Disturb (which you can instead choose to respect) when you receive a call or supported direct message from a whitelisted VIP contact. After the alert ends, your phone is restored to its exact previous state.
 
 Available on F-Droid.
 
@@ -23,6 +23,7 @@ SOS Ring solves this with a foreground service that monitors incoming calls and,
 - Optional volume doubling on subsequent calls when the configured call volume is below 50%, up to 100% (instant volume only)
 - Optionally ring for **every phonebook contact while the phone is set to vibrate**, so unknown numbers only vibrate (off by default; see below)
 - Works in **Silent**, **Vibrate**, AND **Do Not Disturb** mode
+- Optionally **respect Do Not Disturb** while still overriding Silent and Vibrate (off by default; see below)
 - Full state restore after each alert (ringer mode, all volumes including alarm, DND)
 - Temporary mute timer (1-12 hours) and Quiet Hours apply to both calls and messages
 - Survives reboots (auto-start), restarts by itself when Android kills it, and still rings for a VIP call that arrives while it is not running
@@ -30,6 +31,10 @@ SOS Ring solves this with a foreground service that monitors incoming calls and,
 - Dark mode (follows system), English and Italian
 - No ads, no analytics, no tracking
 - **Optional peer-to-peer location sharing and live tracking** (see below)
+
+## Respecting Do Not Disturb
+
+Open **Settings → Do Not Disturb** and turn on **Respect Do Not Disturb**. It is off by default. While Do Not Disturb is on, VIP calls and message alerts then stay silent, emergencies included, also when a schedule turned it on. With Do Not Disturb off, SOS Ring still overrides Silent, Vibrate and a muted ring volume.
 
 ## Repeated VIP calls
 
@@ -53,7 +58,7 @@ Open **Settings → Phonebook contacts** and turn on **Ring for phonebook contac
 | Vibrate | rings | rings | vibrates |
 | Silent or Do Not Disturb | rings | does not ring | does not ring |
 
-Saved contacts ring from the first call, with the same sound and volume as VIP calls. A VIP who is also in the phonebook keeps the VIP rules. Pausing monitoring and Quiet Hours apply here too. Hidden numbers never ring, and only cellular calls count, not calls made with WhatsApp or other apps. The caller is looked up in the phonebook on the phone; nothing is stored or sent.
+With **Respect Do Not Disturb** on, VIPs do not ring either while Do Not Disturb is on. Saved contacts ring from the first call, with the same sound and volume as VIP calls. A VIP who is also in the phonebook keeps the VIP rules. Pausing monitoring and Quiet Hours apply here too. Hidden numbers never ring, and only cellular calls count, not calls made with WhatsApp or other apps. The caller is looked up in the phonebook on the phone; nothing is stored or sent.
 
 ## Location sharing (optional, peer-to-peer)
 
