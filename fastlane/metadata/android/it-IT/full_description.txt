@@ -24,8 +24,8 @@ FUNZIONALITA:
 • Ripristino completo dopo la chiamata (incluso volume sveglia)
 • Ore silenziose e pausa temporanea bloccano sia chiamate sia messaggi
 • Sopravvive ai riavvii del telefono (auto-start)
-• Consumo batteria minimo (basato su eventi, nessun polling)
-• Supporto dark mode
+• Consumo batteria minimo (nessun polling)
+• Tema scuro
 • Nessuna pubblicita o tracciamento
 
 CHIAMATE RIPETUTE:
@@ -38,7 +38,7 @@ CONDIVISIONE POSIZIONE (opzionale, peer-to-peer):
 • L'abbinamento avviene tramite QR code — nessuna connessione automatica
 • La condivisione è disattivata per default per ogni contatto; sei tu a decidere chi può vedere la tua posizione
 • Il tracciamento live trasmette la posizione circa ogni 10 secondi per una durata scelta, visualizzata su una mappa OpenStreetMap nell'app
-• Il percorso tracciato viene salvato solo localmente sul dispositivo di chi ha fatto la richiesta
+• Il percorso resta solo sul telefono di chi ha fatto la richiesta
 • Nessun server, nessuna analisi, nessun tracciamento
 
 PERMESSI SPIEGATI:
@@ -46,6 +46,7 @@ PERMESSI SPIEGATI:
 • Contatti: scegli i contatti VIP dalla rubrica
 • Accesso notifiche (opzionale): identifica le conversazioni dirette associate; il testo non viene salvato e gli identificativi conversazione sono conservati solo come hash
 • Accesso Non Disturbare: disattiva il DND quando un VIP chiama
+• Esenzione batteria: chiesta solo se tocchi Risolvi
 • Notifiche: mostra una piccola notifica persistente durante il monitoraggio
 • Posizione (anche in background): usata solo per rispondere alle richieste di posizione dei contatti abbinati che hai autorizzato esplicitamente, anche quando l'app non è in primo piano; nient'altro viene raccolto o inviato
 

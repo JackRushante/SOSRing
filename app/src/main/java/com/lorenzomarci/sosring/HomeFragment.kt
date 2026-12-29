@@ -1,6 +1,7 @@
 package com.lorenzomarci.sosring
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -15,6 +16,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.ContactsContract
 import android.provider.Settings
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -628,10 +630,32 @@ class HomeFragment : Fragment() {
         }
         binding.btnWarningAction.setOnClickListener {
             when (warning) {
-                HomeWarning.BATTERY_UNRESTRICTED_NEEDED ->
-                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                HomeWarning.BATTERY_UNRESTRICTED_NEEDED -> requestBatteryExemption()
                 HomeWarning.AUTO_REVOKE -> showAutoRevokeGuide(ctx)
                 else -> openAppSettings()
+            }
+        }
+    }
+
+    @SuppressLint("BatteryLife")
+    private fun requestBatteryExemption() {
+        val packageUri = Uri.parse("package:${requireContext().packageName}")
+        startFirstAvailable(
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri),
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+        )
+    }
+
+    private fun startFirstAvailable(vararg intents: Intent) {
+        for (intent in intents) {
+            try {
+                startActivity(intent)
+                return
+            } catch (e: ActivityNotFoundException) {
+                Log.w("HomeFragment", "No screen for ${intent.action}: ${e.message}")
+            } catch (e: SecurityException) {
+                Log.w("HomeFragment", "Screen refused for ${intent.action}: ${e.message}")
             }
         }
     }

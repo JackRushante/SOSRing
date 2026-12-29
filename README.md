@@ -87,6 +87,7 @@ Entirely optional and off by default. It uses **UnifiedPush** as the transport, 
 | `POST_NOTIFICATIONS` | Persistent service notification (Android 13+) |
 | `INTERNET` | Optional peer-to-peer location sharing |
 | `ACCESS_FINE_LOCATION` / `ACCESS_BACKGROUND_LOCATION` | Optional location sharing with VIP contacts |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Asked only when you tap **Fix** on the Home warning, so battery optimization does not stop call monitoring |
 
 VIP message alerts are optional. Conversation identifiers are stored only as hashes, together with technical deduplication fingerprints. SOS Ring does not store notification message text, contact names, or phone numbers extracted from notifications.
 
