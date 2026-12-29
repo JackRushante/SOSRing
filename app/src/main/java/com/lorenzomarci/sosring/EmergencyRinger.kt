@@ -35,14 +35,18 @@ object EmergencyRinger {
             )
         ) return
 
-        if (!prefs.overrideActive) {
-            prefs.savedAlarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+        val fresh = !prefs.overrideActive
+        if (fresh) {
+            prefs.savedAlarmVolume = AlarmStream.userVolume(audio)
             prefs.savedDndFilter = notifications.currentInterruptionFilter
             prefs.overrideActive = true
         }
         try {
             if (notifications.isNotificationPolicyAccessGranted) {
                 notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+            }
+            if (fresh && prefs.savedAlarmVolume == OverrideStatePolicy.UNKNOWN_VOLUME) {
+                prefs.savedAlarmVolume = AlarmStream.unmuteAndReadUserVolume(audio)
             }
             val percent = if (prefs.callRampEnabled) prefs.callRamp.endPercent else prefs.volumePercent
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
@@ -61,8 +65,7 @@ object EmergencyRinger {
         val notifications = context.getSystemService(NotificationManager::class.java)
         notifications.cancel(NOTIFICATION_ID)
         try {
-            context.getSystemService(AudioManager::class.java)
-                .setStreamVolume(AudioManager.STREAM_ALARM, prefs.savedAlarmVolume, 0)
+            AlarmStream.restore(context.getSystemService(AudioManager::class.java), prefs.savedAlarmVolume)
             if (notifications.isNotificationPolicyAccessGranted &&
                 OverrideStatePolicy.shouldRestoreDnd(prefs.respectDnd, prefs.savedDndFilter)
             ) {

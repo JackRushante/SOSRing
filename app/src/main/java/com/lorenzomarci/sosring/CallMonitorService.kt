@@ -429,7 +429,7 @@ class CallMonitorService : Service() {
         }
 
         currentRingingNumber = number
-        savedAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
+        savedAlarmVolume = AlarmStream.userVolume(audioManager)
         savedDndFilter = interruptionFilter
         isOverriding = true
         overrideKind = kind
@@ -456,6 +456,12 @@ class CallMonitorService : Service() {
                         .setAutoCancel(true)
                         .build()
                 )
+            }
+
+            if (savedAlarmVolume == OverrideStatePolicy.UNKNOWN_VOLUME) {
+                savedAlarmVolume = AlarmStream.unmuteAndReadUserVolume(audioManager)
+                prefs.savedAlarmVolume = savedAlarmVolume
+                Log.d(TAG, "Alarm volume read once unmuted: $savedAlarmVolume")
             }
 
             val alarmMax = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
@@ -759,8 +765,11 @@ class CallMonitorService : Service() {
 
         try {
             // 2. Restore the only stream modified by SOS Ring playback.
-            audioManager.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarmVolume, 0)
-            Log.d(TAG, "Alarm volume restored to $savedAlarmVolume")
+            if (AlarmStream.restore(audioManager, savedAlarmVolume)) {
+                Log.d(TAG, "Alarm volume restored to $savedAlarmVolume")
+            } else {
+                Log.w(TAG, "Alarm volume was not readable, leaving it as it is")
+            }
 
             // Restore DND synchronously (no ringer-mode change happens anymore)
             if (notificationManager.isNotificationPolicyAccessGranted &&
