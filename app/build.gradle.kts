@@ -18,8 +18,8 @@ android {
         applicationId = "com.lorenzomarci.sosring"
         minSdk = 29
         targetSdk = 34
-        versionCode = 74
-        versionName = "2.29.0"
+        versionCode = 75
+        versionName = "2.29.1"
 
         ndk {
             abiFilters.add("arm64-v8a")

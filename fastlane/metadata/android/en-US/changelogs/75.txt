@@ -1,0 +1,1 @@
+Fixed: when a VIP calls while Do Not Disturb is on and the phone is locked or its screen is off, the normal incoming call screen with Answer and Decline now appears. Before, the phone rang but the screen stayed dark.

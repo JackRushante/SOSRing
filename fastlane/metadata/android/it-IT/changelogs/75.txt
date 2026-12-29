@@ -1,0 +1,1 @@
+Corretto: se un VIP chiama con Non disturbare acceso e il telefono è bloccato o a schermo spento, ora compare la normale schermata di chiamata con Rispondi e Rifiuta. Prima il telefono squillava ma lo schermo restava nero.
