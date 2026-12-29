@@ -339,7 +339,10 @@
     <string name="call_mode_help">Only separate cellular calls from the same VIP number count. The window starts with the first call; answering resets it. The first call keeps the normal phone sound settings. Pauses and Quiet Hours block all overrides and reset the count. Messages keep their separate sound setting. Each VIP can override the general call rule from its page.</string>
     <string name="saved_contacts_title">Phonebook contacts</string>
     <string name="saved_contacts_switch">Ring for phonebook contacts too</string>
-    <string name="saved_contacts_hint">When the phone is set to vibrate, every number saved in the phonebook rings, while unknown numbers only vibrate. In Silent and Do Not Disturb only VIPs ring. Volume and sound are the same as for VIP calls.</string>
+    <string name="saved_contacts_hint">When the phone is set to vibrate, every number saved in the phonebook rings, while unknown numbers only vibrate. In Silent and Do Not Disturb, saved contacts do not ring. Volume and sound are the same as for VIP calls.</string>
+    <string name="respect_dnd_title">Do Not Disturb</string>
+    <string name="respect_dnd_switch">Respect Do Not Disturb</string>
+    <string name="respect_dnd_hint">When on, VIP calls and messages stay silent while Do Not Disturb is on, emergencies included, also when a schedule turned it on. With Do Not Disturb off, they still ring on silent and vibrate.</string>
     <string name="saved_contacts_perm_needed">Needs the Contacts permission (phone settings)</string>
     <string name="notif_override_contact_text">Call from a contact — ringtone activated</string>
     <string name="notif_override_contact_silenced">Call from a contact — sound silenced</string>
@@ -388,6 +391,7 @@
     <string name="palette_cipria">Blush</string>
     <string name="home_service_state_muted">Paused</string>
     <string name="home_service_hint_on">Even on silent, vibrate and Do Not Disturb</string>
+    <string name="home_service_hint_on_respect_dnd">Even on silent and vibrate, not during Do Not Disturb</string>
     <string name="home_service_hint_muted">VIP calls do not force the ringer during the pause</string>
     <string name="home_people_none">Add who must be able to reach you</string>
     <string name="home_people_off">Nobody can break through silence now</string>

@@ -67,6 +67,7 @@ class SettingsFragment : Fragment() {
         setupVolumeSlider()
         CallAlertSettingsUi.bind(binding.callAlertSettings.root, prefs)
         bindSavedContacts()
+        setupRespectDnd()
         setupSoundType()
         setupMessageAlerts()
         setupQuietHours()
@@ -185,6 +186,11 @@ class SettingsFragment : Fragment() {
         } else {
             prefs.ringSavedContacts = enabled
         }
+    }
+
+    private fun setupRespectDnd() {
+        binding.switchRespectDnd.isChecked = prefs.respectDnd
+        binding.switchRespectDnd.setOnCheckedChangeListener { _, enabled -> prefs.respectDnd = enabled }
     }
 
     private fun setupSoundType() {
@@ -380,7 +386,8 @@ class SettingsFragment : Fragment() {
                 escalateCallVolume = prefs.escalateCallVolume,
                 callRampEnabled = prefs.callRampEnabled,
                 callRamp = prefs.callRamp,
-                ringSavedContacts = prefs.ringSavedContacts
+                ringSavedContacts = prefs.ringSavedContacts,
+                respectDnd = prefs.respectDnd
             )
             val envelope = ConfigCrypto.encrypt(ConfigExporter.export(config), password)
             requireContext().contentResolver.openOutputStream(uri)?.use { os ->
@@ -502,6 +509,8 @@ class SettingsFragment : Fragment() {
         CallAlertSettingsUi.bind(binding.callAlertSettings.root, prefs)
         setRingSavedContacts(config.ringSavedContacts)
         bindSavedContacts()
+        prefs.respectDnd = config.respectDnd
+        binding.switchRespectDnd.isChecked = config.respectDnd
         prefs.saveContacts(config.contacts)
         LastPositionStore(requireContext()).keepOnly(config.contacts.map { it.number })
         prefs.saveQuietRules(config.quietRules)

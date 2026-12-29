@@ -234,6 +234,7 @@ class HomeFragment : Fragment() {
         }
         binding.tvHeroHint.setText(
             when {
+                isActive && prefs.respectDnd -> R.string.home_service_hint_on_respect_dnd
                 isActive -> R.string.home_service_hint_on
                 isOn -> R.string.home_service_hint_muted
                 else -> R.string.home_service_hint_off

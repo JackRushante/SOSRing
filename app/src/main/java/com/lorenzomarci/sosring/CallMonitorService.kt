@@ -169,20 +169,23 @@ class CallMonitorService : Service() {
     private fun handleRinging(number: String?) {
         warnIfCriticalPermsMissing()
         val interruptionFilter = if (isOverriding && overrideKind == OverrideKind.MESSAGE) {
-            savedDndFilter.also { restoreAudio() }
+            OverrideStatePolicy.dndFilter(true, savedDndFilter, notificationManager.currentInterruptionFilter)
+                .also { restoreAudio() }
         } else {
             notificationManager.currentInterruptionFilter
         }
         val vipContact = number?.let(::findVipContact)
         val decision = repeatCalls.onRinging(vipContact)
         if (vipContact != null) {
-            if (decision?.shouldRing == true) overrideAudio(vipContact.number, decision.volumePercent)
+            if (decision?.shouldRing == true) {
+                overrideAudio(vipContact.number, decision.volumePercent, interruptionFilter)
+            }
             return
         }
         if (number != null && SavedContacts.nameToRing(this, prefs, number, interruptionFilter) != null &&
             repeatCalls.claimSavedContact()
         ) {
-            overrideAudio(number, prefs.volumePercent, savedContact = true)
+            overrideAudio(number, prefs.volumePercent, interruptionFilter, savedContact = true)
         }
     }
 
@@ -354,9 +357,14 @@ class CallMonitorService : Service() {
     }
 
     @Suppress("DEPRECATION")
-    private fun overrideAudio(number: String, volumePercent: Int, savedContact: Boolean = false) {
+    private fun overrideAudio(
+        number: String,
+        volumePercent: Int,
+        interruptionFilter: Int,
+        savedContact: Boolean = false
+    ) {
         val ramp = prefs.callRamp.takeIf { prefs.callRampEnabled }
-        if (!beginAudioOverride(number, OverrideKind.CALL, ramp?.endPercent ?: volumePercent)) return
+        if (!beginAudioOverride(number, OverrideKind.CALL, ramp?.endPercent ?: volumePercent, interruptionFilter)) return
         overrideForSavedContact = savedContact
 
         startOverrideSound(ramp?.let(::buildRampCurve))
@@ -375,7 +383,13 @@ class CallMonitorService : Service() {
                 messageSoundEnabled = prefs.messageSoundEnabled
             )
         ) return
-        if (!beginAudioOverride(number, OverrideKind.MESSAGE, prefs.messageVolumePercent)) return
+        if (!beginAudioOverride(
+                number,
+                OverrideKind.MESSAGE,
+                prefs.messageVolumePercent,
+                notificationManager.currentInterruptionFilter
+            )
+        ) return
 
         val customUri = if (prefs.messageSoundType == PrefsManager.MESSAGE_SOUND_CONTACT) {
             ContactRingtoneHelper.getRingtoneUri(this, number)
@@ -397,20 +411,26 @@ class CallMonitorService : Service() {
     }
 
     @Suppress("DEPRECATION")
-    private fun beginAudioOverride(number: String, kind: OverrideKind, volumePercent: Int): Boolean {
+    private fun beginAudioOverride(
+        number: String,
+        kind: OverrideKind,
+        volumePercent: Int,
+        interruptionFilter: Int
+    ): Boolean {
         if (isOverriding) return false
         if (!AudioOverridePolicy.shouldOverride(
                 audioManager.ringerMode,
                 audioManager.getStreamVolume(AudioManager.STREAM_RING),
-                notificationManager.currentInterruptionFilter
+                interruptionFilter,
+                prefs.respectDnd
             )) {
-            Log.i(TAG, "System already audible; ${kind.name.lowercase()} override skipped.")
+            Log.i(TAG, "No ${kind.name.lowercase()} override needed or allowed (dnd=$interruptionFilter).")
             return false
         }
 
         currentRingingNumber = number
         savedAlarmVolume = audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
-        savedDndFilter = notificationManager.currentInterruptionFilter
+        savedDndFilter = interruptionFilter
         isOverriding = true
         overrideKind = kind
         overrideSilenced = false
@@ -743,7 +763,9 @@ class CallMonitorService : Service() {
             Log.d(TAG, "Alarm volume restored to $savedAlarmVolume")
 
             // Restore DND synchronously (no ringer-mode change happens anymore)
-            if (notificationManager.isNotificationPolicyAccessGranted) {
+            if (notificationManager.isNotificationPolicyAccessGranted &&
+                OverrideStatePolicy.shouldRestoreDnd(prefs.respectDnd, savedDndFilter)
+            ) {
                 notificationManager.setInterruptionFilter(savedDndFilter)
                 Log.d(TAG, "DND restored to $savedDndFilter")
             }

@@ -175,6 +175,10 @@ class PrefsManager(context: Context) {
         get() = prefs.getBoolean("ring_saved_contacts", false)
         set(value) = setCallPreference("ring_saved_contacts", value)
 
+    var respectDnd: Boolean
+        get() = prefs.getBoolean("respect_dnd", false)
+        set(value) = setCallPreference("respect_dnd", value)
+
     var callRampEnabled: Boolean
         get() = prefs.getBoolean(KEY_CALL_RAMP_ENABLED, false)
         set(value) = setCallPreference(KEY_CALL_RAMP_ENABLED, value)

@@ -23,7 +23,8 @@ data class AppConfig(
     val escalateCallVolume: Boolean = false,
     val callRampEnabled: Boolean? = null,
     val callRamp: CallVolumeRamp? = null,
-    val ringSavedContacts: Boolean = false
+    val ringSavedContacts: Boolean = false,
+    val respectDnd: Boolean = false
 )
 
 object ConfigExporter {
@@ -57,7 +58,8 @@ object ConfigExporter {
         escalateCallVolume: Boolean = false,
         callRampEnabled: Boolean? = null,
         callRamp: CallVolumeRamp? = null,
-        ringSavedContacts: Boolean = false
+        ringSavedContacts: Boolean = false,
+        respectDnd: Boolean = false
     ): AppConfig = AppConfig(
         version = CURRENT_VERSION,
         exportedAt = System.currentTimeMillis(),
@@ -78,7 +80,8 @@ object ConfigExporter {
         escalateCallVolume = escalateCallVolume,
         callRampEnabled = callRampEnabled,
         callRamp = callRamp,
-        ringSavedContacts = ringSavedContacts
+        ringSavedContacts = ringSavedContacts,
+        respectDnd = respectDnd
     )
 
     fun export(config: AppConfig): String {
@@ -124,6 +127,7 @@ object ConfigExporter {
                 put("callRampEndPercent", it.endPercent)
             }
             put("ringSavedContacts", config.ringSavedContacts)
+            put("respectDnd", config.respectDnd)
             put("contacts", contactsArr)
             put("quietRules", rulesArr)
         }
@@ -224,7 +228,8 @@ object ConfigExporter {
                     root.optInt("callRampStartPercent", CallVolumeRampPolicy.DEFAULT_START_PERCENT),
                     root.optInt("callRampEndPercent", CallVolumeRampPolicy.DEFAULT_END_PERCENT)
                 ) else null,
-                ringSavedContacts = root.optBoolean("ringSavedContacts", false)
+                ringSavedContacts = root.optBoolean("ringSavedContacts", false),
+                respectDnd = root.optBoolean("respectDnd", false)
             )
         } catch (e: Exception) {
             null

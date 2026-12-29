@@ -338,7 +338,10 @@
     <string name="call_mode_help">Contano solo telefonate cellulari distinte dallo stesso numero VIP. L\'intervallo parte dalla prima chiamata; rispondere azzera il conteggio. La prima chiamata mantiene le normali impostazioni audio del telefono. Pausa e ore silenziose bloccano tutti gli avvisi forzati e azzerano il conteggio. I messaggi mantengono la loro impostazione audio separata. Dalla scheda di ogni contatto puoi scegliere una regola diversa da quella generale.</string>
     <string name="saved_contacts_title">Contatti in rubrica</string>
     <string name="saved_contacts_switch">Fai squillare anche i contatti della rubrica</string>
-    <string name="saved_contacts_hint">Con il telefono in vibrazione squillano tutti i numeri salvati in rubrica, mentre gli sconosciuti vibrano soltanto. In silenzioso e in Non disturbare squillano solo i VIP. Volume e suono sono gli stessi delle chiamate VIP.</string>
+    <string name="saved_contacts_hint">Con il telefono in vibrazione squillano tutti i numeri salvati in rubrica, mentre gli sconosciuti vibrano soltanto. In silenzioso e in Non disturbare i contatti in rubrica non squillano. Volume e suono sono gli stessi delle chiamate VIP.</string>
+    <string name="respect_dnd_title">Non disturbare</string>
+    <string name="respect_dnd_switch">Rispetta Non disturbare</string>
+    <string name="respect_dnd_hint">Se attivo, chiamate e messaggi dei VIP restano muti mentre Non disturbare è acceso, emergenze comprese, anche quando lo ha acceso una programmazione. Con Non disturbare spento squillano anche in silenzioso e vibrazione.</string>
     <string name="saved_contacts_perm_needed">Serve il permesso Contatti (impostazioni del telefono)</string>
     <string name="notif_override_contact_text">Chiamata da un contatto — suoneria attivata</string>
     <string name="notif_override_contact_silenced">Chiamata da un contatto — audio silenziato</string>
@@ -387,6 +390,7 @@
     <string name="palette_cipria">Cipria</string>
     <string name="home_service_state_muted">In pausa</string>
     <string name="home_service_hint_on">Anche in silenzioso, vibrazione e Non disturbare</string>
+    <string name="home_service_hint_on_respect_dnd">Anche in silenzioso e vibrazione, non in Non disturbare</string>
     <string name="home_service_hint_muted">Durante la pausa le chiamate VIP non forzano la suoneria</string>
     <string name="home_people_none">Aggiungi chi deve poterti raggiungere</string>
     <string name="home_people_off">Ora nessuno può superare il silenzioso</string>

@@ -22,10 +22,16 @@ object EmergencyRinger {
         val prefs = PrefsManager(context)
         val audio = context.getSystemService(AudioManager::class.java)
         val notifications = context.getSystemService(NotificationManager::class.java)
+        val dndFilter = OverrideStatePolicy.dndFilter(
+            prefs.respectDnd && prefs.overrideActive,
+            prefs.savedDndFilter,
+            notifications.currentInterruptionFilter
+        )
         if (!AudioOverridePolicy.shouldOverride(
                 audio.ringerMode,
                 audio.getStreamVolume(AudioManager.STREAM_RING),
-                notifications.currentInterruptionFilter
+                dndFilter,
+                prefs.respectDnd
             )
         ) return
 
@@ -57,7 +63,9 @@ object EmergencyRinger {
         try {
             context.getSystemService(AudioManager::class.java)
                 .setStreamVolume(AudioManager.STREAM_ALARM, prefs.savedAlarmVolume, 0)
-            if (notifications.isNotificationPolicyAccessGranted) {
+            if (notifications.isNotificationPolicyAccessGranted &&
+                OverrideStatePolicy.shouldRestoreDnd(prefs.respectDnd, prefs.savedDndFilter)
+            ) {
                 notifications.setInterruptionFilter(prefs.savedDndFilter)
             }
         } catch (e: SecurityException) {
