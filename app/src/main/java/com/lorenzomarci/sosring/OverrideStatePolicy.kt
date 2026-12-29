@@ -17,6 +17,6 @@ object OverrideStatePolicy {
     fun dndFilter(overrideActive: Boolean, savedFilter: Int, currentFilter: Int): Int =
         if (overrideActive && currentFilter == NotificationManager.INTERRUPTION_FILTER_ALL) savedFilter else currentFilter
 
-    fun shouldRestoreDnd(respectDnd: Boolean, savedFilter: Int): Boolean =
-        !respectDnd || savedFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+    fun shouldRestoreDnd(savedFilter: Int): Boolean =
+        savedFilter != NotificationManager.INTERRUPTION_FILTER_ALL
 }

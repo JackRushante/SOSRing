@@ -1,6 +1,8 @@
 package com.lorenzomarci.sosring
 
+import android.app.NotificationManager
 import android.media.AudioManager
+import android.os.Build
 import android.os.SystemClock
 import android.util.Log
 
@@ -8,6 +10,16 @@ object AlarmStream {
     private const val TAG = "AlarmStream"
     private const val UNMUTE_POLL_MS = 20L
     private const val UNMUTE_POLLS = 15
+
+    fun blockedByDnd(notifications: NotificationManager, interruptionFilter: Int): Boolean {
+        val policy = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            notifications.consolidatedNotificationPolicy
+        } else {
+            notifications.notificationPolicy
+        }
+        val alarmsAllowed = policy.priorityCategories and NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS != 0
+        return AudioOverridePolicy.needsDndLift(interruptionFilter, alarmsAllowed)
+    }
 
     fun userVolume(audio: AudioManager): Int = OverrideStatePolicy.volumeToSave(
         audio.getStreamVolume(AudioManager.STREAM_ALARM),

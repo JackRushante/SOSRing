@@ -35,14 +35,18 @@ object EmergencyRinger {
             )
         ) return
 
+        val currentFilter = notifications.currentInterruptionFilter
+        val liftDnd = notifications.isNotificationPolicyAccessGranted &&
+            AlarmStream.blockedByDnd(notifications, currentFilter)
         val fresh = !prefs.overrideActive
         if (fresh) {
             prefs.savedAlarmVolume = AlarmStream.userVolume(audio)
-            prefs.savedDndFilter = notifications.currentInterruptionFilter
+            prefs.savedDndFilter = NotificationManager.INTERRUPTION_FILTER_ALL
             prefs.overrideActive = true
         }
         try {
-            if (notifications.isNotificationPolicyAccessGranted) {
+            if (liftDnd) {
+                prefs.savedDndFilter = currentFilter
                 notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
             }
             if (fresh && prefs.savedAlarmVolume == OverrideStatePolicy.UNKNOWN_VOLUME) {
@@ -67,7 +71,7 @@ object EmergencyRinger {
         try {
             AlarmStream.restore(context.getSystemService(AudioManager::class.java), prefs.savedAlarmVolume)
             if (notifications.isNotificationPolicyAccessGranted &&
-                OverrideStatePolicy.shouldRestoreDnd(prefs.respectDnd, prefs.savedDndFilter)
+                OverrideStatePolicy.shouldRestoreDnd(prefs.savedDndFilter)
             ) {
                 notifications.setInterruptionFilter(prefs.savedDndFilter)
             }

@@ -429,8 +429,10 @@ class CallMonitorService : Service() {
         }
 
         currentRingingNumber = number
+        val liftDnd = notificationManager.isNotificationPolicyAccessGranted &&
+            AlarmStream.blockedByDnd(notificationManager, interruptionFilter)
         savedAlarmVolume = AlarmStream.userVolume(audioManager)
-        savedDndFilter = interruptionFilter
+        savedDndFilter = if (liftDnd) interruptionFilter else NotificationManager.INTERRUPTION_FILTER_ALL
         isOverriding = true
         overrideKind = kind
         overrideSilenced = false
@@ -441,9 +443,11 @@ class CallMonitorService : Service() {
 
         return try {
             Log.d(TAG, "Saved state: alarmVol=$savedAlarmVolume, dnd=$savedDndFilter")
-            if (notificationManager.isNotificationPolicyAccessGranted) {
+            if (liftDnd) {
                 notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
                 Log.d(TAG, "DND overridden to FILTER_ALL")
+            } else if (notificationManager.isNotificationPolicyAccessGranted) {
+                Log.d(TAG, "DND left as it is (dnd=$interruptionFilter)")
             } else {
                 Log.w(TAG, "DND permission NOT granted!")
                 notificationManager.notify(
@@ -708,6 +712,7 @@ class CallMonitorService : Service() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun startVibration() {
         try {
             vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
@@ -720,7 +725,10 @@ class CallMonitorService : Service() {
 
             // Pattern: wait 0ms, vibrate 500ms, pause 500ms — repeating
             val pattern = longArrayOf(0, 500, 500)
-            vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
+            vibrator?.vibrate(
+                VibrationEffect.createWaveform(pattern, 0),
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+            )
             Log.i(TAG, "Vibration started.")
         } catch (e: Exception) {
             Log.e(TAG, "Failed to start vibration: ${e.message}")
@@ -773,7 +781,7 @@ class CallMonitorService : Service() {
 
             // Restore DND synchronously (no ringer-mode change happens anymore)
             if (notificationManager.isNotificationPolicyAccessGranted &&
-                OverrideStatePolicy.shouldRestoreDnd(prefs.respectDnd, savedDndFilter)
+                OverrideStatePolicy.shouldRestoreDnd(savedDndFilter)
             ) {
                 notificationManager.setInterruptionFilter(savedDndFilter)
                 Log.d(TAG, "DND restored to $savedDndFilter")

@@ -15,4 +15,12 @@ object AudioOverridePolicy {
         if (respectDnd && !dndAllowsAll) return false
         return !ringerAudible || !dndAllowsAll
     }
+
+    fun needsDndLift(interruptionFilter: Int, priorityAllowsAlarms: Boolean): Boolean =
+        when (interruptionFilter) {
+            NotificationManager.INTERRUPTION_FILTER_ALL,
+            NotificationManager.INTERRUPTION_FILTER_ALARMS -> false
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY -> !priorityAllowsAlarms
+            else -> true
+        }
 }
