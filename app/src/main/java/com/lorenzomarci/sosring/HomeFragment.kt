@@ -163,6 +163,7 @@ class HomeFragment : Fragment() {
             } else {
                 stopMonitoring()
             }
+            updateWarningBanner()
         }
 
         binding.btnRequestRuntime.setOnClickListener {
