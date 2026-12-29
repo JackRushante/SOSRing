@@ -116,4 +116,24 @@ class AudioOverridePolicyTest {
             )
         )
     }
+
+    @Test
+    fun dndIsLeftAloneWhenAlarmsAlreadyGetThrough() {
+        val all = NotificationManager.INTERRUPTION_FILTER_ALL
+        val alarms = NotificationManager.INTERRUPTION_FILTER_ALARMS
+        val priority = NotificationManager.INTERRUPTION_FILTER_PRIORITY
+        assertFalse(AudioOverridePolicy.needsDndLift(all, priorityAllowsAlarms = false))
+        assertFalse(AudioOverridePolicy.needsDndLift(alarms, priorityAllowsAlarms = false))
+        assertFalse(AudioOverridePolicy.needsDndLift(priority, priorityAllowsAlarms = true))
+    }
+
+    @Test
+    fun dndIsLiftedWhenItWouldSilenceAlarms() {
+        val none = NotificationManager.INTERRUPTION_FILTER_NONE
+        val priority = NotificationManager.INTERRUPTION_FILTER_PRIORITY
+        val unknown = NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+        assertTrue(AudioOverridePolicy.needsDndLift(none, priorityAllowsAlarms = true))
+        assertTrue(AudioOverridePolicy.needsDndLift(priority, priorityAllowsAlarms = false))
+        assertTrue(AudioOverridePolicy.needsDndLift(unknown, priorityAllowsAlarms = true))
+    }
 }
