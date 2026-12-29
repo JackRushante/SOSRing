@@ -1,2 +1,4 @@
 Novità: Rispetta Non disturbare, opzione spenta di default. Se la attivi, chiamate e messaggi VIP restano muti mentre Non disturbare è acceso.
 Corretto: il pulsante Risolvi dell'avviso batteria ora chiede l'esenzione direttamente per SOS Ring.
+Corretto: una chiamata in silenzio totale non lascia più al minimo il volume della sveglia.
+Corretto: una chiamata durante un Non disturbare programmato che ammette le sveglie non lo lascia più acceso.
